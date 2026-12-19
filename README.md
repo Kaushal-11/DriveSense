@@ -63,6 +63,23 @@ German is behind English overall, 78.9% vs 85.6%.
 
 The latency is high. Most of it is the T4 plus the ~4k tokens of tool definitions that go with every request.
 
+### Memory layer (add-on, work in progress)
+
+A long-term memory for the assistant: it learns driver preferences from trip signals and chat, stores them
+in Postgres + pgvector with links back to the evidence, and retrieves the relevant ones for a request.
+Tested on 20 simulated drivers x 30 days (980 trips) with known preferences. Details in
+[results/memory_results.md](results/memory_results.md).
+
+| | Rules extractor | LLM extractor (Qwen3-4B) |
+|---|---|---|
+| Recall precision | 95.0% | 92.0% |
+| Recall coverage | 92.7% | 90.9% |
+| Candidates citing sensitive chat lines (before the privacy filter) | 62 | 24 |
+
+Retrieval finds the right memory in the top 3 for 99.2% of 524 request/driver checks (English 99.7%,
+German 98.5%), ~12 ms per query. The LLM didn't beat rules on signal-based preferences, but it's much
+better at leaving sensitive chat alone.
+
 LoRA adapters on Hugging Face: [1500 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora-1500) (the better one), [800 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora)
 
 ## How it works
@@ -132,6 +149,16 @@ in the notebook to clone it), then
 
 The `*_run_*.ipynb` notebooks are the actual runs with their outputs.
 
+Memory layer, locally (Docker for Postgres):
+```bash
+pip install -r requirements.txt -r requirements-memory.txt
+docker compose -f infra/docker-compose.yml up -d
+python -m sim.generate_drivers
+python -m memory.pipeline --extractor rules --dsn postgresql://drivesense:drivesense@localhost:5433/drivesense
+python -m eval.retrieval_eval --dsn postgresql://drivesense:drivesense@localhost:5433/drivesense
+```
+The LLM extractor runs on Kaggle: [notebooks/kaggle_03_memory_extraction.ipynb](notebooks/kaggle_03_memory_extraction.ipynb).
+
 API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
 
 ## Repo layout
@@ -145,6 +172,10 @@ results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_callin
             raw/function_calling.jsonl (all 300 commands)
 scripts/    make_demo_gif.py
 assets/     demo.gif
+sim/        generate_drivers.py, ground_truth.json (simulated drivers and trips)
+memory/     schema.py, extract.py, privacy.py, consolidate.py, store.py, schema.sql, embed.py, retrieve.py, pipeline.py
+eval/       memory_eval.py, retrieval_eval.py
+infra/      docker-compose.yml (Postgres + pgvector)
 ```
 
 ## Limitations

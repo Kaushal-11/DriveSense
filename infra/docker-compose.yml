@@ -1,0 +1,20 @@
+# Local dev stack. Port 5433 on the host because a normal Postgres install usually sits on 5432.
+#   docker compose -f infra/docker-compose.yml up -d
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: drivesense
+      POSTGRES_PASSWORD: drivesense
+      POSTGRES_DB: drivesense
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drivesense"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

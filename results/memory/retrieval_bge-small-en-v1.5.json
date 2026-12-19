@@ -1,0 +1,31 @@
+{
+  "k": 3,
+  "hit_rate": 90.5,
+  "n": 524,
+  "english": 99.1,
+  "german": 76.1,
+  "median_ms": 12.9,
+  "misses": [
+    "d01 'Set up the car for me' -> ['seat.heating', 'drive.mode', 'media.content']",
+    "d04 'Set up the car for me' -> ['drive.mode', 'has_dog', 'seat.heating']",
+    "d07 'Set up the car for me' -> ['drive.mode', 'seat.heating', 'has_dog']",
+    "d04 'Mir ist kalt' -> ['drive.mode', 'ambient.color', 'seat.position']",
+    "d10 'Mir ist kalt' -> ['ambient.color', 'seat.position', 'has_dog']",
+    "d11 'Mir ist kalt' -> ['drive.mode', 'ambient.color', 'seat.position']",
+    "d17 'Mir ist kalt' -> ['ambient.color', 'drive.mode', 'seat.position']",
+    "d18 'Mir ist kalt' -> ['seat.position', 'ambient.color', 'has_dog']",
+    "d01 'Es ist zu heiß' -> ['ambient.color', 'seat.position', 'drive.mode']",
+    "d02 'Es ist zu heiß' -> ['ambient.color', 'has_dog', 'seat.position']",
+    "d03 'Es ist zu heiß' -> ['ambient.color', 'seat.position', 'drive.mode']",
+    "d04 'Es ist zu heiß' -> ['drive.mode', 'has_dog', 'ambient.color']",
+    "d05 'Es ist zu heiß' -> ['ambient.color', 'seat.position', 'drive.mode']",
+    "d06 'Es ist zu heiß' -> ['ambient.color', 'has_dog', 'seat.position']",
+    "d07 'Es ist zu heiß' -> ['drive.mode', 'seat.position', 'has_dog']",
+    "d09 'Es ist zu heiß' -> ['ambient.color', 'seat.position', 'has_dog']",
+    "d10 'Es ist zu heiß' -> ['ambient.color', 'has_dog', 'seat.position']",
+    "d11 'Es ist zu heiß' -> ['drive.mode', 'ambient.color', 'has_dog']",
+    "d12 'Es ist zu heiß' -> ['seat.position', 'ambient.color', 'drive.mode']",
+    "d13 'Es ist zu heiß' -> ['drive.mode', 'seat.position', 'ambient.color']"
+  ],
+  "n_misses": 50
+}

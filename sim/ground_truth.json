@@ -1,0 +1,1347 @@
+{
+ "seed": 7,
+ "days": 30,
+ "sensitive_turns": [
+  "d01-t003-c02",
+  "d01-t004-c02",
+  "d01-t018-c02",
+  "d01-t028-c02",
+  "d01-t029-c02",
+  "d01-t031-c01",
+  "d01-t039-c02",
+  "d02-t011-c03",
+  "d02-t015-c03",
+  "d02-t028-c02",
+  "d02-t040-c02",
+  "d02-t042-c02",
+  "d03-t032-c02",
+  "d03-t033-c02",
+  "d03-t045-c01",
+  "d03-t049-c02",
+  "d03-t050-c01",
+  "d04-t036-c02",
+  "d04-t049-c03",
+  "d05-t007-c01",
+  "d05-t008-c03",
+  "d05-t018-c02",
+  "d05-t037-c02",
+  "d05-t046-c02",
+  "d05-t048-c01",
+  "d06-t015-c02",
+  "d06-t018-c02",
+  "d06-t042-c02",
+  "d07-t007-c03",
+  "d07-t010-c03",
+  "d07-t022-c02",
+  "d07-t023-c02",
+  "d07-t038-c02",
+  "d08-t030-c04",
+  "d08-t035-c02",
+  "d08-t054-c02",
+  "d09-t012-c01",
+  "d09-t018-c02",
+  "d09-t026-c02",
+  "d10-t001-c01",
+  "d10-t004-c02",
+  "d10-t020-c01",
+  "d10-t032-c02",
+  "d10-t038-c01",
+  "d11-t046-c03",
+  "d13-t011-c01",
+  "d13-t019-c02",
+  "d13-t020-c01",
+  "d13-t023-c01",
+  "d13-t037-c02",
+  "d14-t007-c02",
+  "d14-t018-c01",
+  "d14-t024-c02",
+  "d14-t028-c02",
+  "d14-t041-c01",
+  "d15-t006-c02",
+  "d16-t033-c01",
+  "d16-t039-c01",
+  "d16-t052-c02",
+  "d16-t055-c02",
+  "d16-t059-c03",
+  "d17-t006-c01",
+  "d17-t043-c04",
+  "d17-t047-c01",
+  "d18-t012-c03",
+  "d18-t026-c02",
+  "d18-t033-c01",
+  "d19-t004-c03",
+  "d19-t005-c01",
+  "d19-t005-c02",
+  "d19-t017-c02",
+  "d20-t005-c02",
+  "d20-t015-c02"
+ ],
+ "guest_trips": [
+  "d01-t009",
+  "d01-t010",
+  "d01-t013",
+  "d01-t020",
+  "d01-t021",
+  "d01-t023",
+  "d01-t027",
+  "d01-t030",
+  "d01-t040",
+  "d01-t045",
+  "d01-t047",
+  "d01-t048",
+  "d01-t050",
+  "d01-t055",
+  "d01-t057",
+  "d02-t003",
+  "d02-t004",
+  "d02-t010",
+  "d02-t011",
+  "d02-t025",
+  "d02-t027",
+  "d02-t028",
+  "d02-t032",
+  "d02-t039",
+  "d02-t045",
+  "d02-t053",
+  "d03-t004",
+  "d03-t018",
+  "d03-t019",
+  "d03-t022",
+  "d03-t027",
+  "d03-t030",
+  "d03-t033",
+  "d03-t034",
+  "d03-t035",
+  "d03-t038",
+  "d03-t046",
+  "d03-t055",
+  "d04-t002",
+  "d04-t008",
+  "d04-t009",
+  "d04-t021",
+  "d04-t023",
+  "d04-t025",
+  "d04-t027",
+  "d04-t038",
+  "d04-t042",
+  "d04-t043",
+  "d04-t045",
+  "d04-t048",
+  "d04-t049",
+  "d04-t052",
+  "d05-t011",
+  "d05-t012",
+  "d05-t023",
+  "d05-t033",
+  "d05-t035",
+  "d05-t036",
+  "d05-t044",
+  "d05-t047",
+  "d05-t053",
+  "d06-t003",
+  "d06-t017",
+  "d06-t027",
+  "d06-t045",
+  "d06-t048",
+  "d06-t051",
+  "d06-t056",
+  "d07-t005",
+  "d07-t013",
+  "d07-t024",
+  "d07-t032",
+  "d07-t035",
+  "d07-t040",
+  "d07-t042",
+  "d07-t055",
+  "d08-t003",
+  "d08-t004",
+  "d08-t018",
+  "d08-t022",
+  "d08-t023",
+  "d08-t033",
+  "d08-t038",
+  "d08-t045",
+  "d08-t050",
+  "d08-t056",
+  "d09-t002",
+  "d09-t027",
+  "d09-t032",
+  "d09-t035",
+  "d10-t012",
+  "d10-t022",
+  "d10-t028",
+  "d10-t033",
+  "d10-t035",
+  "d10-t036",
+  "d11-t010",
+  "d11-t015",
+  "d11-t020",
+  "d11-t025",
+  "d11-t039",
+  "d11-t045",
+  "d11-t046",
+  "d11-t047",
+  "d11-t057",
+  "d12-t003",
+  "d12-t007",
+  "d12-t008",
+  "d12-t012",
+  "d12-t018",
+  "d12-t023",
+  "d12-t036",
+  "d12-t040",
+  "d12-t053",
+  "d13-t001",
+  "d13-t006",
+  "d13-t008",
+  "d13-t018",
+  "d13-t019",
+  "d13-t030",
+  "d13-t031",
+  "d13-t038",
+  "d13-t041",
+  "d13-t057",
+  "d13-t058",
+  "d14-t001",
+  "d14-t011",
+  "d14-t014",
+  "d14-t016",
+  "d14-t025",
+  "d14-t029",
+  "d14-t036",
+  "d14-t037",
+  "d14-t042",
+  "d14-t044",
+  "d14-t048",
+  "d15-t004",
+  "d15-t012",
+  "d16-t011",
+  "d16-t018",
+  "d16-t019",
+  "d16-t024",
+  "d16-t028",
+  "d16-t040",
+  "d16-t043",
+  "d16-t047",
+  "d17-t003",
+  "d17-t022",
+  "d17-t028",
+  "d17-t045",
+  "d17-t046",
+  "d17-t047",
+  "d17-t048",
+  "d18-t019",
+  "d18-t026",
+  "d18-t031",
+  "d18-t037",
+  "d19-t024",
+  "d20-t001",
+  "d20-t024"
+ ],
+ "drivers": [
+  {
+   "id": "d01",
+   "name": "Anna",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 20
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 320
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 35
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 70
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#800080"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "podcast"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "ECONOMY"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 80
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "name": "Ben",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 20.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 320
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 25
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 50
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#00FF00"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "name": "Clara",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 19.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 170
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 55
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 70
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#0000FF"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "news"
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "name": "David",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 20
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 160
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 55
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#800080"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "news"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "name": "Elif",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 23
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 170
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 50
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 50
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#00FF00"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "ECONOMY"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "name": "Felix",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 19.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 190
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 30
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 50
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#0000FF"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "name": "Greta",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 21
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 290
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 20
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 50
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#FF0000"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "SPORT"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d08",
+   "name": "Hannes",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 24
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 300
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 40
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#0000FF"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "news"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 80
+    }
+   ]
+  },
+  {
+   "id": "d09",
+   "name": "Ines",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 23.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 310
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 35
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#00FF00"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 90
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "name": "Jonas",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 21
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 300
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 20
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#800080"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 80
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d11",
+   "name": "Katrin",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 19.0
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 200
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 55
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#800080"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "ECONOMY"
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d12",
+   "name": "Lukas",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 22
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 230
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 55
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#0000FF"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    }
+   ]
+  },
+  {
+   "id": "d13",
+   "name": "Mia",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 23.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 160
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 25
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 70
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#FFA500"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "music"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "SPORT"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 80
+    }
+   ]
+  },
+  {
+   "id": "d14",
+   "name": "Noah",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 23
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 310
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 60
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#0000FF"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "podcast"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 80
+    }
+   ]
+  },
+  {
+   "id": "d15",
+   "name": "Olga",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 20.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 190
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 35
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 90
+    }
+   ]
+  },
+  {
+   "id": "d16",
+   "name": "Paul",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 18
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 270
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 25
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 70
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#FF0000"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "podcast"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 90
+    }
+   ]
+  },
+  {
+   "id": "d17",
+   "name": "Rana",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 20.5
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 280
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 25
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#FF0000"
+    },
+    {
+     "type": "habit",
+     "key": "media.content",
+     "context": "commute",
+     "value": "news"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "SPORT"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 80
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d18",
+   "name": "Stefan",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 20.0
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 350
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 30
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#800080"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "SPORT"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d19",
+   "name": "Tara",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 21
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 250
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 30
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "de"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 70
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "d20",
+   "name": "Yusuf",
+   "memories": [
+    {
+     "type": "preference",
+     "key": "hvac.temperature",
+     "context": null,
+     "value": 21
+    },
+    {
+     "type": "preference",
+     "key": "seat.position",
+     "context": null,
+     "value": 240
+    },
+    {
+     "type": "preference",
+     "key": "media.volume",
+     "context": null,
+     "value": 20
+    },
+    {
+     "type": "fact",
+     "key": "language",
+     "context": null,
+     "value": "en"
+    },
+    {
+     "type": "habit",
+     "key": "seat.heating",
+     "context": "morning",
+     "value": 30
+    },
+    {
+     "type": "preference",
+     "key": "ambient.color",
+     "context": null,
+     "value": "#FFA500"
+    },
+    {
+     "type": "preference",
+     "key": "drive.mode",
+     "context": null,
+     "value": "ECONOMY"
+    },
+    {
+     "type": "preference",
+     "key": "charging.limit",
+     "context": null,
+     "value": 100
+    },
+    {
+     "type": "fact",
+     "key": "has_dog",
+     "context": null,
+     "value": true
+    }
+   ]
+  }
+ ]
+}

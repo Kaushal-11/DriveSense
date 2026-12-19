@@ -1,0 +1,15 @@
+{
+  "k": 3,
+  "hit_rate": 99.2,
+  "n": 524,
+  "english": 99.7,
+  "german": 98.5,
+  "median_ms": 12.2,
+  "misses": [
+    "d17 'I'm sweating' -> ['ambient.color', 'charging.limit', 'has_dog']",
+    "d04 'Mach leiser' -> ['drive.mode', 'has_dog', 'hvac.temperature']",
+    "d05 'Mach leiser' -> ['drive.mode', 'ambient.color', 'hvac.temperature']",
+    "d11 'Mach leiser' -> ['drive.mode', 'has_dog', 'seat.position']"
+  ],
+  "n_misses": 4
+}

@@ -1,0 +1,94 @@
+{
+  "active": 160,
+  "correct": 152,
+  "true": 164,
+  "found": 152,
+  "precision": 95.0,
+  "coverage": 92.7,
+  "leaks": 0,
+  "by_key": {
+    "ambient.color": {
+      "active": 18,
+      "correct": 18,
+      "true": 18,
+      "found": 18
+    },
+    "charging.limit": {
+      "active": 14,
+      "correct": 14,
+      "true": 17,
+      "found": 14
+    },
+    "drive.mode": {
+      "active": 14,
+      "correct": 8,
+      "true": 8,
+      "found": 8
+    },
+    "has_dog": {
+      "active": 11,
+      "correct": 11,
+      "true": 11,
+      "found": 11
+    },
+    "hvac.temperature": {
+      "active": 18,
+      "correct": 18,
+      "true": 20,
+      "found": 18
+    },
+    "language": {
+      "active": 20,
+      "correct": 20,
+      "true": 20,
+      "found": 20
+    },
+    "media.content": {
+      "active": 15,
+      "correct": 14,
+      "true": 14,
+      "found": 14
+    },
+    "media.volume": {
+      "active": 18,
+      "correct": 18,
+      "true": 20,
+      "found": 18
+    },
+    "seat.heating": {
+      "active": 12,
+      "correct": 11,
+      "true": 16,
+      "found": 11
+    },
+    "seat.position": {
+      "active": 20,
+      "correct": 20,
+      "true": 20,
+      "found": 20
+    }
+  },
+  "wrong_examples": [
+    "d03 drive.mode[None]=ECONOMY (conf 0.696, n=10)",
+    "d04 seat.heating[morning]=60 (conf 0.759, n=5)",
+    "d04 drive.mode[None]=SPORT (conf 0.968, n=13)",
+    "d08 drive.mode[None]=ECONOMY (conf 0.633, n=5)",
+    "d10 drive.mode[None]=ECONOMY (conf 0.723, n=6)",
+    "d12 drive.mode[None]=SPORT (conf 0.921, n=11)",
+    "d14 drive.mode[None]=SPORT (conf 0.91, n=10)",
+    "d17 media.content[leisure]=news (conf 0.621, n=6)"
+  ],
+  "status_counts": {
+    "active": 160,
+    "candidate": 62,
+    "stale": 2
+  },
+  "extractor": "rules",
+  "model": null,
+  "trips": 980,
+  "candidates": 6116,
+  "candidates_citing_sensitive_before_filter": 62,
+  "extract_seconds": 0.1,
+  "store": "postgres",
+  "embeddings": "fastembed:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}

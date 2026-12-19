@@ -1,0 +1,5 @@
+# memory layer (on top of requirements.txt)
+numpy>=1.26
+psycopg[binary]>=3.2
+pgvector>=0.3
+fastembed>=0.4

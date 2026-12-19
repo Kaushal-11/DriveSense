@@ -11,3 +11,7 @@ results/raw/
 
 # editor / tool runtime files
 .github/modernize/
+
+# simulator output (regenerate with python -m sim.generate_drivers)
+sim/data/
+results/memory/*/candidates.jsonl
