@@ -76,6 +76,9 @@ Tested on 20 simulated drivers x 30 days (980 trips) with known preferences. Det
 | Recall coverage | 92.7% | 90.9% |
 | Candidates citing sensitive chat lines (before the privacy filter) | 62 | 24 |
 
+Using the LLM only as an owner check (skip trips where someone else is driving) and rules for the rest
+gives 96.8% precision and 93.3% coverage.
+
 Retrieval finds the right memory in the top 3 for 99.2% of 524 request/driver checks (English 99.7%,
 German 98.5%), ~12 ms per query. The LLM didn't beat rules on signal-based preferences, but it's much
 better at leaving sensitive chat alone.

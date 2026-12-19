@@ -15,3 +15,4 @@ results/raw/
 # simulator output (regenerate with python -m sim.generate_drivers)
 sim/data/
 results/memory/*/candidates.jsonl
+!results/memory/llm/candidates.jsonl

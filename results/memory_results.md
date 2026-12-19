@@ -52,6 +52,22 @@ What I take from it:
 - So the design I'd actually use is a hybrid: rules for signal-based preferences, the LLM for chat facts,
   for deciding whether a trip belongs to the account owner at all, and as the main privacy check.
 
+## Hybrid (`python -m eval.hybrid_eval`)
+
+I tried that hybrid offline on the saved per-trip candidates, with the variants fixed before running:
+
+| Variant | Precision | Coverage | Wrong active memories |
+|---|---|---|---|
+| A rules | 95.0% | 92.7% | 8 |
+| B LLM | 92.0% | 90.9% | 13 |
+| C rules, but only from trips the LLM accepted (owner check) | **96.8%** | **93.3%** | 5 |
+| D = C, plus language and has_dog from the LLM | 96.8% | 90.9% | 5 |
+
+The LLM proposed nothing for 70 trips. 54 of those were borrowed-car trips (out of 160; about 112 had a
+hint in the chat), and 16 were the owner's own trips, which barely matters since there's plenty of other
+evidence. All 5 remaining errors in C are drive modes from guests who never said who they were. D doesn't
+help because the LLM is worse than the keyword rule at the language. So C is the setup I'd use.
+
 The privacy filter (`memory/privacy.py`) is a keyword list. Its words overlap with the simulator's phrasing,
 so the "0 after the filter" is optimistic. On real speech it would miss things, which is why the LLM's own
 judgement (24 vs 62) matters more.

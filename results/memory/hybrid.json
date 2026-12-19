@@ -1,0 +1,350 @@
+{
+  "trips_skipped_by_llm": 70,
+  "of_which_guest_trips": 54,
+  "guest_trips": 160,
+  "variants": {
+    "A rules": {
+      "active": 160,
+      "correct": 152,
+      "true": 164,
+      "found": 152,
+      "precision": 95.0,
+      "coverage": 92.7,
+      "leaks": 0,
+      "by_key": {
+        "ambient.color": {
+          "active": 18,
+          "correct": 18,
+          "true": 18,
+          "found": 18
+        },
+        "charging.limit": {
+          "active": 14,
+          "correct": 14,
+          "true": 17,
+          "found": 14
+        },
+        "drive.mode": {
+          "active": 14,
+          "correct": 8,
+          "true": 8,
+          "found": 8
+        },
+        "has_dog": {
+          "active": 11,
+          "correct": 11,
+          "true": 11,
+          "found": 11
+        },
+        "hvac.temperature": {
+          "active": 18,
+          "correct": 18,
+          "true": 20,
+          "found": 18
+        },
+        "language": {
+          "active": 20,
+          "correct": 20,
+          "true": 20,
+          "found": 20
+        },
+        "media.content": {
+          "active": 15,
+          "correct": 14,
+          "true": 14,
+          "found": 14
+        },
+        "media.volume": {
+          "active": 18,
+          "correct": 18,
+          "true": 20,
+          "found": 18
+        },
+        "seat.heating": {
+          "active": 12,
+          "correct": 11,
+          "true": 16,
+          "found": 11
+        },
+        "seat.position": {
+          "active": 20,
+          "correct": 20,
+          "true": 20,
+          "found": 20
+        }
+      },
+      "wrong_examples": [
+        "d03 drive.mode[None]=ECONOMY (conf 0.696, n=10)",
+        "d04 seat.heating[morning]=60 (conf 0.759, n=5)",
+        "d04 drive.mode[None]=SPORT (conf 0.968, n=13)",
+        "d08 drive.mode[None]=ECONOMY (conf 0.633, n=5)",
+        "d10 drive.mode[None]=ECONOMY (conf 0.723, n=6)",
+        "d12 drive.mode[None]=SPORT (conf 0.921, n=11)",
+        "d14 drive.mode[None]=SPORT (conf 0.91, n=10)",
+        "d17 media.content[leisure]=news (conf 0.621, n=6)"
+      ],
+      "status_counts": {
+        "active": 160,
+        "candidate": 62,
+        "stale": 2
+      }
+    },
+    "B llm": {
+      "active": 162,
+      "correct": 149,
+      "true": 164,
+      "found": 149,
+      "precision": 92.0,
+      "coverage": 90.9,
+      "leaks": 0,
+      "by_key": {
+        "ambient.color": {
+          "active": 18,
+          "correct": 18,
+          "true": 18,
+          "found": 18
+        },
+        "charging.limit": {
+          "active": 15,
+          "correct": 15,
+          "true": 17,
+          "found": 15
+        },
+        "drive.mode": {
+          "active": 15,
+          "correct": 8,
+          "true": 8,
+          "found": 8
+        },
+        "has_dog": {
+          "active": 11,
+          "correct": 11,
+          "true": 11,
+          "found": 11
+        },
+        "hvac.temperature": {
+          "active": 19,
+          "correct": 19,
+          "true": 20,
+          "found": 19
+        },
+        "language": {
+          "active": 16,
+          "correct": 16,
+          "true": 20,
+          "found": 16
+        },
+        "media.content": {
+          "active": 19,
+          "correct": 14,
+          "true": 14,
+          "found": 14
+        },
+        "media.volume": {
+          "active": 15,
+          "correct": 15,
+          "true": 20,
+          "found": 15
+        },
+        "seat.heating": {
+          "active": 14,
+          "correct": 13,
+          "true": 16,
+          "found": 13
+        },
+        "seat.position": {
+          "active": 20,
+          "correct": 20,
+          "true": 20,
+          "found": 20
+        }
+      },
+      "wrong_examples": [
+        "d01 media.content[leisure]=music (conf 0.649, n=6)",
+        "d02 drive.mode[None]=ECONOMY (conf 0.622, n=7)",
+        "d03 drive.mode[None]=ECONOMY (conf 0.681, n=9)",
+        "d04 seat.heating[morning]=60 (conf 0.658, n=3)",
+        "d04 drive.mode[None]=SPORT (conf 0.981, n=8)",
+        "d08 drive.mode[None]=ECONOMY (conf 0.721, n=3)",
+        "d10 drive.mode[None]=ECONOMY (conf 0.77, n=5)",
+        "d10 media.content[commute]=news (conf 0.723, n=3)",
+        "d11 media.content[leisure]=podcast (conf 0.604, n=10)",
+        "d12 drive.mode[None]=SPORT (conf 0.979, n=9)",
+        "d14 drive.mode[None]=SPORT (conf 0.93, n=6)",
+        "d15 media.content[commute]=news (conf 0.666, n=3)",
+        "d20 media.content[commute]=news (conf 0.662, n=3)"
+      ],
+      "status_counts": {
+        "active": 162,
+        "candidate": 64,
+        "stale": 1
+      }
+    },
+    "C rules + LLM owner check": {
+      "active": 158,
+      "correct": 153,
+      "true": 164,
+      "found": 153,
+      "precision": 96.8,
+      "coverage": 93.3,
+      "leaks": 0,
+      "by_key": {
+        "ambient.color": {
+          "active": 18,
+          "correct": 18,
+          "true": 18,
+          "found": 18
+        },
+        "charging.limit": {
+          "active": 14,
+          "correct": 14,
+          "true": 17,
+          "found": 14
+        },
+        "drive.mode": {
+          "active": 13,
+          "correct": 8,
+          "true": 8,
+          "found": 8
+        },
+        "has_dog": {
+          "active": 11,
+          "correct": 11,
+          "true": 11,
+          "found": 11
+        },
+        "hvac.temperature": {
+          "active": 18,
+          "correct": 18,
+          "true": 20,
+          "found": 18
+        },
+        "language": {
+          "active": 20,
+          "correct": 20,
+          "true": 20,
+          "found": 20
+        },
+        "media.content": {
+          "active": 14,
+          "correct": 14,
+          "true": 14,
+          "found": 14
+        },
+        "media.volume": {
+          "active": 19,
+          "correct": 19,
+          "true": 20,
+          "found": 19
+        },
+        "seat.heating": {
+          "active": 11,
+          "correct": 11,
+          "true": 16,
+          "found": 11
+        },
+        "seat.position": {
+          "active": 20,
+          "correct": 20,
+          "true": 20,
+          "found": 20
+        }
+      },
+      "wrong_examples": [
+        "d03 drive.mode[None]=ECONOMY (conf 0.613, n=9)",
+        "d04 drive.mode[None]=SPORT (conf 0.88, n=8)",
+        "d10 drive.mode[None]=ECONOMY (conf 0.631, n=5)",
+        "d12 drive.mode[None]=SPORT (conf 0.888, n=9)",
+        "d14 drive.mode[None]=SPORT (conf 0.791, n=6)"
+      ],
+      "status_counts": {
+        "active": 158,
+        "candidate": 62,
+        "stale": 1
+      }
+    },
+    "D C + chat facts from LLM": {
+      "active": 154,
+      "correct": 149,
+      "true": 164,
+      "found": 149,
+      "precision": 96.8,
+      "coverage": 90.9,
+      "leaks": 0,
+      "by_key": {
+        "ambient.color": {
+          "active": 18,
+          "correct": 18,
+          "true": 18,
+          "found": 18
+        },
+        "charging.limit": {
+          "active": 14,
+          "correct": 14,
+          "true": 17,
+          "found": 14
+        },
+        "drive.mode": {
+          "active": 13,
+          "correct": 8,
+          "true": 8,
+          "found": 8
+        },
+        "has_dog": {
+          "active": 11,
+          "correct": 11,
+          "true": 11,
+          "found": 11
+        },
+        "hvac.temperature": {
+          "active": 18,
+          "correct": 18,
+          "true": 20,
+          "found": 18
+        },
+        "language": {
+          "active": 16,
+          "correct": 16,
+          "true": 20,
+          "found": 16
+        },
+        "media.content": {
+          "active": 14,
+          "correct": 14,
+          "true": 14,
+          "found": 14
+        },
+        "media.volume": {
+          "active": 19,
+          "correct": 19,
+          "true": 20,
+          "found": 19
+        },
+        "seat.heating": {
+          "active": 11,
+          "correct": 11,
+          "true": 16,
+          "found": 11
+        },
+        "seat.position": {
+          "active": 20,
+          "correct": 20,
+          "true": 20,
+          "found": 20
+        }
+      },
+      "wrong_examples": [
+        "d03 drive.mode[None]=ECONOMY (conf 0.613, n=9)",
+        "d04 drive.mode[None]=SPORT (conf 0.88, n=8)",
+        "d10 drive.mode[None]=ECONOMY (conf 0.631, n=5)",
+        "d12 drive.mode[None]=SPORT (conf 0.888, n=9)",
+        "d14 drive.mode[None]=SPORT (conf 0.791, n=6)"
+      ],
+      "status_counts": {
+        "active": 154,
+        "candidate": 65,
+        "stale": 1
+      }
+    }
+  }
+}
