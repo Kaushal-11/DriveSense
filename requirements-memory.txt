@@ -3,3 +3,5 @@ numpy>=1.26
 psycopg[binary]>=3.2
 pgvector>=0.3
 fastembed>=0.4
+strawberry-graphql[fastapi]>=0.240
+mcp>=2.0

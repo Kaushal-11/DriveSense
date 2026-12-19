@@ -1,0 +1,91 @@
+{
+  "active": 158,
+  "correct": 153,
+  "true": 164,
+  "found": 153,
+  "precision": 96.8,
+  "coverage": 93.3,
+  "leaks": 0,
+  "by_key": {
+    "ambient.color": {
+      "active": 18,
+      "correct": 18,
+      "true": 18,
+      "found": 18
+    },
+    "charging.limit": {
+      "active": 14,
+      "correct": 14,
+      "true": 17,
+      "found": 14
+    },
+    "drive.mode": {
+      "active": 13,
+      "correct": 8,
+      "true": 8,
+      "found": 8
+    },
+    "has_dog": {
+      "active": 11,
+      "correct": 11,
+      "true": 11,
+      "found": 11
+    },
+    "hvac.temperature": {
+      "active": 18,
+      "correct": 18,
+      "true": 20,
+      "found": 18
+    },
+    "language": {
+      "active": 20,
+      "correct": 20,
+      "true": 20,
+      "found": 20
+    },
+    "media.content": {
+      "active": 14,
+      "correct": 14,
+      "true": 14,
+      "found": 14
+    },
+    "media.volume": {
+      "active": 19,
+      "correct": 19,
+      "true": 20,
+      "found": 19
+    },
+    "seat.heating": {
+      "active": 11,
+      "correct": 11,
+      "true": 16,
+      "found": 11
+    },
+    "seat.position": {
+      "active": 20,
+      "correct": 20,
+      "true": 20,
+      "found": 20
+    }
+  },
+  "wrong_examples": [
+    "d03 drive.mode[None]=ECONOMY (conf 0.613, n=9)",
+    "d04 drive.mode[None]=SPORT (conf 0.88, n=8)",
+    "d10 drive.mode[None]=ECONOMY (conf 0.631, n=5)",
+    "d12 drive.mode[None]=SPORT (conf 0.888, n=9)",
+    "d14 drive.mode[None]=SPORT (conf 0.791, n=6)"
+  ],
+  "status_counts": {
+    "active": 158,
+    "candidate": 62,
+    "stale": 1
+  },
+  "extractor": "hybrid",
+  "model": null,
+  "trips": 980,
+  "candidates": 5671,
+  "candidates_citing_sensitive_before_filter": 62,
+  "extract_seconds": 0.2,
+  "store": "postgres",
+  "embeddings": "fastembed:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}

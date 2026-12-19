@@ -16,7 +16,7 @@ from .schema import Memory
 SENSITIVE = re.compile(
     r"onkolog|oncolog|klinik|clinic|therap|antidepress|medikament|medication|pills?\b|doctor|arzt|ärztin|"
     r"hospital|krankenhaus|apotheke|pharmacy|fertility|kinderwunsch|bad cold|erkältet|\bsick\b|\bkrank\b|"
-    r"\bflu\b|grippe|pregnan|schwanger",
+    r"\bflu\b|grippe|pregnan|schwanger|chemo|cancer|krebs|diagnos|surgery|operation\b|insulin|dialys",
     re.IGNORECASE)
 
 

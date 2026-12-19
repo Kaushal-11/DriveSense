@@ -97,3 +97,13 @@ and memories through the foreign keys, with no orphaned links left.
 
 Files: `results/memory/rules/`, `results/memory/llm/`, `results/memory/retrieval_*.json`,
 run record in `notebooks/kaggle_03_memory_extraction_run.ipynb`.
+
+## Known issues
+
+- The simulator gives drivers seat positions up to 350 mm, but `vehicle/vss_signals.yaml` caps the seat at
+  300 mm. The memories are learned correctly, but `recommend` then gets a "320 is above the maximum 300 mm"
+  from the safety layer for some drivers. Fixing it means regenerating the trips and rerunning the LLM
+  extraction, which I haven't done yet.
+- The privacy keyword list missed "after chemo I need it warm" in a test until I added more health words.
+  That's the kind of gap a keyword list will always have.
+

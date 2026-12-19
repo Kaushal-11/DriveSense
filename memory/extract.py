@@ -6,6 +6,8 @@ Two extractors:
          understand chat beyond keywords.
   llm    an LLM reads the trip and proposes memories as JSON (any OpenAI-compatible server, e.g. vLLM).
 
+hybrid (see owner_gate below) uses the rules, but only on trips the LLM accepted.
+
 Either way every candidate has to cite the event/chat ids it came from. Candidates without valid
 evidence are dropped.
 """
@@ -176,3 +178,20 @@ class LLMExtractor:
 
     def __call__(self, trip: dict) -> list[Memory]:
         return parse_llm(trip, self.complete(format_trip(trip)))
+
+
+# ---------------------------------------------------------------- hybrid
+def load_candidates(path) -> list[Memory]:
+    return [Memory(**{k: v for k, v in json.loads(line).items() if k != "text"})
+            for line in open(path, encoding="utf-8")]
+
+
+def owner_gate(rules_by_trip: dict[str, list[Memory]], llm_candidates: list[Memory]) -> list[Memory]:
+    """Rule candidates, but only from trips where the LLM proposed something.
+
+    The LLM returns nothing when it thinks someone else is driving (or there's nothing about the driver),
+    and the rules can't tell. In the eval this beat both rules and LLM alone (results/memory_results.md).
+    """
+    accepted = {s.rsplit("-", 1)[0] for m in llm_candidates for s in m.source_events}
+    return [m for tid, ms in rules_by_trip.items() if tid in accepted for m in ms]
+

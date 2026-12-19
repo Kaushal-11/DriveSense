@@ -161,6 +161,25 @@ python -m memory.pipeline --extractor rules --dsn postgresql://drivesense:drives
 python -m eval.retrieval_eval --dsn postgresql://drivesense:drivesense@localhost:5433/drivesense
 ```
 The LLM extractor runs on Kaggle: [notebooks/kaggle_03_memory_extraction.ipynb](notebooks/kaggle_03_memory_extraction.ipynb).
+`--extractor hybrid` reuses the saved LLM candidates, so it runs locally.
+
+GraphQL is mounted at `/graphql` in the API (Strawberry, has a GraphiQL page in the browser):
+```graphql
+{
+  memories(userId: "d01") { key value context confidence nSupport text }
+  recommend(userId: "d01", context: {time: "2026-12-02T07:30:00", purpose: "commute"}) { signal value applicable reason }
+  recall(userId: "d01", query: "Mir ist kalt") { text }
+}
+```
+Mutations: `writeMemory` (needs the evidence, refuses health stuff), `forgetMemory`, `deleteDriver`.
+
+MCP server (official Python SDK), tools `read_signal`, `set_signal`, `recall_memory`, `write_memory`,
+`recommend`, `list_signals`:
+```bash
+npx @modelcontextprotocol/inspector python -m mcp_server.server
+```
+For Claude Desktop see [mcp_server/claude_desktop_config.example.json](mcp_server/claude_desktop_config.example.json).
+Without `DRIVESENSE_DSN` both use an in-memory store loaded from `results/memory/hybrid/`.
 
 API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
 
@@ -176,9 +195,12 @@ results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_callin
 scripts/    make_demo_gif.py
 assets/     demo.gif
 sim/        generate_drivers.py, ground_truth.json (simulated drivers and trips)
-memory/     schema.py, extract.py, privacy.py, consolidate.py, store.py, schema.sql, embed.py, retrieve.py, pipeline.py
+memory/     schema.py, extract.py, privacy.py, consolidate.py, store.py, schema.sql, embed.py, retrieve.py,
+            pipeline.py, service.py
 eval/       memory_eval.py, retrieval_eval.py
 infra/      docker-compose.yml (Postgres + pgvector)
+api/        graphql_schema.py (Strawberry, mounted in app/api.py)
+mcp_server/ server.py (MCP tools over the vehicle and the memory)
 ```
 
 ## Limitations

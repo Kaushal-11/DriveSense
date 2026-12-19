@@ -2,6 +2,7 @@
 
     python -m memory.pipeline --extractor rules
     python -m memory.pipeline --extractor llm --model Qwen/Qwen3-4B-Instruct-2507 --base-url http://localhost:8000/v1
+    python -m memory.pipeline --extractor hybrid      # rules + LLM owner check, uses the saved LLM candidates
     python -m memory.pipeline --extractor rules --dsn postgresql://drivesense:drivesense@localhost:5432/drivesense
 
 Writes results/memory/<extractor>/ : memory_results.md, metrics.json, memories.jsonl, candidates.jsonl
@@ -18,7 +19,7 @@ from eval.memory_eval import report, score
 
 from .consolidate import consolidate
 from .embed import backend
-from .extract import LLMExtractor, extract_rules
+from .extract import LLMExtractor, extract_rules, load_candidates, owner_gate
 from .privacy import filter_candidates
 from .store import open_store
 
@@ -33,7 +34,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--trips", type=Path, default=ROOT / "sim" / "data" / "trips.jsonl")
     ap.add_argument("--truth", type=Path, default=ROOT / "sim" / "ground_truth.json")
-    ap.add_argument("--extractor", choices=["rules", "llm"], default="rules")
+    ap.add_argument("--extractor", choices=["rules", "llm", "hybrid"], default="rules")
+    ap.add_argument("--llm-candidates", type=Path, default=ROOT / "results" / "memory" / "llm" / "candidates.jsonl",
+                    help="for --extractor hybrid: candidates saved by an earlier llm run")
     ap.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
     ap.add_argument("--base-url", default="http://localhost:8000/v1")
     ap.add_argument("--workers", type=int, default=16)
@@ -46,7 +49,7 @@ def main() -> None:
 
     trips = load_trips(args.trips)
     truth = json.loads(args.truth.read_text(encoding="utf-8"))
-    extractor = extract_rules if args.extractor == "rules" else LLMExtractor(args.model, args.base_url)
+    extractor = LLMExtractor(args.model, args.base_url) if args.extractor == "llm" else extract_rules
 
     t0 = time.time()
     done = 0
@@ -69,6 +72,11 @@ def main() -> None:
     sensitive = set(truth["sensitive_turns"])
     raw_leaks = sum(1 for ms in per_trip for m in ms if sensitive & set(m.source_events))
     candidates = [m for trip, ms in zip(trips, per_trip) for m in filter_candidates(trip, ms)]
+    if args.extractor == "hybrid":
+        by_trip = {}
+        for m in candidates:
+            by_trip.setdefault(m.source_events[0].rsplit("-", 1)[0], []).append(m)
+        candidates = owner_gate(by_trip, load_candidates(args.llm_candidates))
     extract_s = time.time() - t0
 
     memories = consolidate(candidates)

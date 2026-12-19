@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 
 from memory.consolidate import consolidate
-from memory.extract import extract_rules
+from memory.extract import extract_rules, owner_gate
 from memory.privacy import filter_candidates
 from memory.schema import Memory
 
@@ -40,7 +40,7 @@ def main() -> None:
     rules = [m for ms in rules_by_trip.values() for m in ms]
 
     accepted = {trip_of(s) for m in llm for s in m.source_events}
-    gated = [m for tid, ms in rules_by_trip.items() if tid in accepted for m in ms]
+    gated = owner_gate(rules_by_trip, llm)
     hybrid = [m for m in gated if m.key not in CHAT_KEYS] + [m for m in llm if m.key in CHAT_KEYS]
 
     guest = set(truth["guest_trips"])

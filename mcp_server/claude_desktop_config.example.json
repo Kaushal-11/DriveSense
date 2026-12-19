@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "drivesense": {
+      "command": "C:\\path\\to\\venv\\Scripts\\python.exe",
+      "args": ["-m", "mcp_server.server"],
+      "env": {
+        "PYTHONPATH": "C:\\path\\to\\DriveSense",
+        "DRIVESENSE_DSN": "postgresql://drivesense:drivesense@localhost:5433/drivesense"
+      }
+    }
+  }
+}

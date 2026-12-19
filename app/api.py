@@ -4,11 +4,13 @@
   POST /command  JSON {"text": "Mir ist kalt"} -> validated VSS calls + new state
   GET  /state    current mock vehicle state
   POST /reset    restore the default state
+  /graphql       memory API (memories, signalsHistory, recommend, recall, writeMemory, forgetMemory, deleteDriver)
 
 Environment:
   LLM_BASE_URL, LLM_MODEL       OpenAI-compatible server for /command (vLLM or Ollama)
   VLM_ADAPTER                   path or HF repo id of the LoRA adapter for /ask (optional)
   VLM_ENABLED=0                 skip loading the VLM (e.g. on a laptop without GPU)
+  DRIVESENSE_DSN                Postgres for the memory API (without it: in-memory, from results/memory/)
 
 Run:  uvicorn app.api:app --host 0.0.0.0 --port 8080
 """
@@ -22,9 +24,11 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from PIL import Image
 from pydantic import BaseModel
 
+from api.graphql_schema import graphql_router
 from vehicle.agent import OpenAIBackend, VehicleAgent
 
-app = FastAPI(title="DriveSense", version="0.1.0")
+app = FastAPI(title="DriveSense", version="0.2.0")
+app.include_router(graphql_router, prefix="/graphql")
 _agent = VehicleAgent(OpenAIBackend(
     os.environ.get("LLM_BASE_URL", "http://localhost:8000/v1"),
     os.environ.get("LLM_MODEL", "Qwen/Qwen3-4B-Instruct-2507"),
