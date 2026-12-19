@@ -1,0 +1,307 @@
+# 40 signals from the COVESA Vehicle Signal Specification (paths follow VSS 4.x).
+# 37 actuators are exposed to the LLM as tools; 3 sensors are read-only context.
+#
+# min/max are the limits the safety layer enforces before any write. Where VSS defines
+# no range (e.g. HVAC temperature), the limit is a design choice for a passenger car.
+# Note: VSS 4.x renamed Seat.*.Heating to HeatingCooling (-100..100); this project keeps
+# the simpler 0..100 Heating signal.
+#
+# safety.block_when_moving:        any write is rejected while Vehicle.Speed > 0
+# safety.block_values_when_moving: only these values are rejected while moving
+
+signals:
+  # ---------- Climate (HVAC) ----------
+  - id: hvac_driver_temperature
+    path: Vehicle.Cabin.HVAC.Station.Row1.Driver.Temperature
+    datatype: int16
+    unit: celsius
+    min: 16
+    max: 30
+    default: 21
+    description: Target cabin temperature on the driver side.
+  - id: hvac_passenger_temperature
+    path: Vehicle.Cabin.HVAC.Station.Row1.Passenger.Temperature
+    datatype: int16
+    unit: celsius
+    min: 16
+    max: 30
+    default: 21
+    description: Target cabin temperature on the front passenger side.
+  - id: hvac_rear_temperature
+    path: Vehicle.Cabin.HVAC.Station.Row2.Driver.Temperature
+    datatype: int16
+    unit: celsius
+    min: 16
+    max: 30
+    default: 21
+    description: Target temperature for the rear seats.
+  - id: hvac_driver_fan_speed
+    path: Vehicle.Cabin.HVAC.Station.Row1.Driver.FanSpeed
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 30
+    description: Fan speed on the driver side, 0 = off, 100 = maximum.
+  - id: hvac_passenger_fan_speed
+    path: Vehicle.Cabin.HVAC.Station.Row1.Passenger.FanSpeed
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 30
+    description: Fan speed on the front passenger side, 0 = off, 100 = maximum.
+  - id: hvac_driver_air_distribution
+    path: Vehicle.Cabin.HVAC.Station.Row1.Driver.AirDistribution
+    datatype: string
+    allowed: [UP, MIDDLE, DOWN]
+    default: MIDDLE
+    description: Where the driver-side air flows. UP = windshield, MIDDLE = face, DOWN = feet.
+  - id: hvac_air_conditioning
+    path: Vehicle.Cabin.HVAC.IsAirConditioningActive
+    datatype: boolean
+    default: false
+    description: Air conditioning (cooling and dehumidifying) on or off.
+  - id: hvac_recirculation
+    path: Vehicle.Cabin.HVAC.IsRecirculationActive
+    datatype: boolean
+    default: false
+    description: Air recirculation. True = recirculate cabin air, false = take in fresh outside air.
+  - id: hvac_front_defroster
+    path: Vehicle.Cabin.HVAC.IsFrontDefrosterActive
+    datatype: boolean
+    default: false
+    description: Front windshield defroster (demisting airflow).
+  - id: hvac_rear_defroster
+    path: Vehicle.Cabin.HVAC.IsRearDefrosterActive
+    datatype: boolean
+    default: false
+    description: Rear window defroster (heated rear window).
+
+  # ---------- Seats ----------
+  - id: seat_driver_heating
+    path: Vehicle.Cabin.Seat.Row1.DriverSide.Heating
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Driver seat heating level, 0 = off, 100 = maximum.
+  - id: seat_passenger_heating
+    path: Vehicle.Cabin.Seat.Row1.PassengerSide.Heating
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Front passenger seat heating level, 0 = off, 100 = maximum.
+  - id: seat_driver_massage
+    path: Vehicle.Cabin.Seat.Row1.DriverSide.Massage
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Driver seat massage intensity, 0 = off, 100 = maximum.
+  - id: seat_driver_position
+    path: Vehicle.Cabin.Seat.Row1.DriverSide.Position
+    datatype: uint16
+    unit: mm
+    min: 0
+    max: 300
+    default: 150
+    description: Driver seat fore/aft position in mm from the frontmost position (0 = fully forward, 300 = fully back).
+    safety:
+      block_when_moving: true
+  - id: seat_driver_recline
+    path: Vehicle.Cabin.Seat.Row1.DriverSide.Backrest.Recline
+    datatype: float
+    unit: degrees
+    min: 0
+    max: 45
+    default: 25
+    description: Driver backrest recline angle in degrees from upright.
+    safety:
+      block_when_moving: true
+
+  # ---------- Windows and roof ----------
+  - id: window_driver
+    path: Vehicle.Cabin.Door.Row1.DriverSide.Window.Position
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Driver window opening, 0 = fully closed, 100 = fully open.
+  - id: window_passenger
+    path: Vehicle.Cabin.Door.Row1.PassengerSide.Window.Position
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Front passenger window opening, 0 = fully closed, 100 = fully open.
+  - id: window_rear_left
+    path: Vehicle.Cabin.Door.Row2.DriverSide.Window.Position
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Rear left window opening, 0 = fully closed, 100 = fully open.
+  - id: window_rear_right
+    path: Vehicle.Cabin.Door.Row2.PassengerSide.Window.Position
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Rear right window opening, 0 = fully closed, 100 = fully open.
+  - id: sunroof
+    path: Vehicle.Cabin.Sunroof.Position
+    datatype: int8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Sunroof opening, 0 = closed, 100 = fully open.
+  - id: sunroof_shade
+    path: Vehicle.Cabin.Sunroof.Shade.Position
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 0
+    description: Sunroof sun shade, 0 = fully retracted (sky visible), 100 = fully deployed (blocks the sun).
+
+  # ---------- Doors and trunk ----------
+  - id: door_lock
+    path: Vehicle.Cabin.Door.Row1.DriverSide.IsLocked
+    datatype: boolean
+    default: true
+    description: Central locking. True = doors locked, false = unlocked.
+    safety:
+      block_values_when_moving: [false]
+  - id: trunk_open
+    path: Vehicle.Body.Trunk.Rear.IsOpen
+    datatype: boolean
+    default: false
+    description: Rear trunk / tailgate. True = open, false = closed.
+    safety:
+      block_values_when_moving: [true]
+
+  # ---------- Wipers, windshield, mirrors ----------
+  - id: wiper_front_mode
+    path: Vehicle.Body.Windshield.Front.Wiping.Mode
+    datatype: string
+    allowed: ["OFF", SLOW, MEDIUM, FAST, INTERVAL, RAINSENSOR]  # quoted: YAML reads bare OFF as false
+    default: "OFF"
+    description: Front wiper mode. RAINSENSOR = automatic, INTERVAL = intermittent.
+  - id: windshield_heating
+    path: Vehicle.Body.Windshield.Front.IsHeatingOn
+    datatype: boolean
+    default: false
+    description: Electrically heated front windshield (melts ice, removes fog quickly).
+  - id: mirror_driver_heating
+    path: Vehicle.Body.Mirrors.DriverSide.IsHeatingOn
+    datatype: boolean
+    default: false
+    description: Driver side mirror heating.
+
+  # ---------- Exterior lights ----------
+  - id: lights_low_beam
+    path: Vehicle.Body.Lights.Beam.Low.IsOn
+    datatype: boolean
+    default: false
+    description: Low beam headlights.
+  - id: lights_high_beam
+    path: Vehicle.Body.Lights.Beam.High.IsOn
+    datatype: boolean
+    default: false
+    description: High beam headlights.
+  - id: lights_fog_front
+    path: Vehicle.Body.Lights.Fog.Front.IsOn
+    datatype: boolean
+    default: false
+    description: Front fog lights.
+  - id: lights_hazard
+    path: Vehicle.Body.Lights.Hazard.IsSignaling
+    datatype: boolean
+    default: false
+    description: Hazard warning lights.
+
+  # ---------- Interior light ----------
+  - id: dome_light
+    path: Vehicle.Cabin.Light.IsDomeOn
+    datatype: boolean
+    default: false
+    description: Interior dome (reading) light in the roof.
+  - id: ambient_light_on
+    path: Vehicle.Cabin.Light.AmbientLight.Row1.DriverSide.IsLightOn
+    datatype: boolean
+    default: false
+    description: Interior ambient lighting on or off.
+  - id: ambient_light_intensity
+    path: Vehicle.Cabin.Light.AmbientLight.Row1.DriverSide.Intensity
+    datatype: uint8
+    unit: percent
+    min: 1
+    max: 100
+    default: 50
+    description: Ambient light brightness, 1 = dimmest, 100 = brightest.
+  - id: ambient_light_color
+    path: Vehicle.Cabin.Light.AmbientLight.Row1.DriverSide.Color
+    datatype: string
+    pattern: "^#[0-9A-Fa-f]{6}$"
+    default: "#FFFFFF"
+    description: >-
+      Ambient light color as hex RGB. Use these values for named colors:
+      red #FF0000, green #00FF00, blue #0000FF, orange #FFA500, purple #800080, white #FFFFFF.
+
+  # ---------- Infotainment ----------
+  - id: media_volume
+    path: Vehicle.Cabin.Infotainment.Media.Volume
+    datatype: uint8
+    unit: percent
+    min: 0
+    max: 100
+    default: 40
+    description: Media (music/radio) volume, 0 = mute, 100 = maximum.
+
+  # ---------- Driver assistance ----------
+  - id: cruise_control_active
+    path: Vehicle.ADAS.CruiseControl.IsActive
+    datatype: boolean
+    default: false
+    description: Cruise control engaged or disengaged.
+  - id: cruise_control_speed
+    path: Vehicle.ADAS.CruiseControl.SpeedSet
+    datatype: float
+    unit: km/h
+    min: 30
+    max: 160
+    default: 100
+    description: Cruise control set speed in km/h.
+
+  # ---------- Read-only sensors (context for the model, no tools) ----------
+  - id: vehicle_speed
+    path: Vehicle.Speed
+    type: sensor
+    datatype: float
+    unit: km/h
+    default: 50
+    description: Current vehicle speed.
+  - id: outside_temperature
+    path: Vehicle.Exterior.AirTemperature
+    type: sensor
+    datatype: float
+    unit: celsius
+    default: 3
+    description: Outside air temperature.
+  - id: cabin_temperature
+    path: Vehicle.Cabin.HVAC.AmbientAirTemperature
+    type: sensor
+    datatype: float
+    unit: celsius
+    default: 17
+    description: Measured cabin air temperature.

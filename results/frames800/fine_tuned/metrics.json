@@ -1,0 +1,42 @@
+{
+  "n": 300,
+  "closed_accuracy": 79.33,
+  "by_type": {
+    "yesno": {
+      "n": 150,
+      "accuracy": 79.33
+    },
+    "open": {
+      "n": 150,
+      "rougeL": 63.39,
+      "bleu": 36.56
+    }
+  },
+  "by_category": {
+    "perception": {
+      "n": 130,
+      "closed_accuracy": 82.81
+    },
+    "planning": {
+      "n": 63,
+      "closed_accuracy": 48.0
+    },
+    "prediction": {
+      "n": 107,
+      "closed_accuracy": 88.52
+    }
+  },
+  "by_light": {
+    "day": {
+      "n": 276,
+      "closed_accuracy": 79.86
+    },
+    "night": {
+      "n": 24,
+      "closed_accuracy": 72.73
+    }
+  },
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "adapter": "/kaggle/working/checkpoints/qwen25vl-3b-drivelm/adapter",
+  "seconds": 2160
+}

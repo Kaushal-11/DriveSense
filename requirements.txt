@@ -1,0 +1,8 @@
+# Local (no GPU): vehicle agent, tests, API /command
+pyyaml>=6.0
+openai>=1.40
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pillow>=10.0
+pytest>=8.0

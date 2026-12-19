@@ -1,0 +1,42 @@
+{
+  "n": 300,
+  "closed_accuracy": 34.67,
+  "by_type": {
+    "yesno": {
+      "n": 150,
+      "accuracy": 34.67
+    },
+    "open": {
+      "n": 150,
+      "rougeL": 5.37,
+      "bleu": 2.52
+    }
+  },
+  "by_category": {
+    "perception": {
+      "n": 130,
+      "closed_accuracy": 53.12
+    },
+    "planning": {
+      "n": 63,
+      "closed_accuracy": 52.0
+    },
+    "prediction": {
+      "n": 107,
+      "closed_accuracy": 8.2
+    }
+  },
+  "by_light": {
+    "day": {
+      "n": 276,
+      "closed_accuracy": 35.25
+    },
+    "night": {
+      "n": 24,
+      "closed_accuracy": 27.27
+    }
+  },
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "adapter": null,
+  "seconds": 1903
+}

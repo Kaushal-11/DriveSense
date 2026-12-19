@@ -1,0 +1,81 @@
+{
+  "n": 300,
+  "zero_shot": {
+    "n": 300,
+    "closed_accuracy": 34.67,
+    "by_type": {
+      "yesno": {
+        "n": 150,
+        "accuracy": 34.67
+      },
+      "open": {
+        "n": 150,
+        "rougeL": 5.37,
+        "bleu": 2.52
+      }
+    },
+    "by_category": {
+      "perception": {
+        "n": 130,
+        "closed_accuracy": 53.12
+      },
+      "planning": {
+        "n": 63,
+        "closed_accuracy": 52.0
+      },
+      "prediction": {
+        "n": 107,
+        "closed_accuracy": 8.2
+      }
+    },
+    "by_light": {
+      "day": {
+        "n": 276,
+        "closed_accuracy": 35.25
+      },
+      "night": {
+        "n": 24,
+        "closed_accuracy": 27.27
+      }
+    }
+  },
+  "fine_tuned": {
+    "n": 300,
+    "closed_accuracy": 79.33,
+    "by_type": {
+      "yesno": {
+        "n": 150,
+        "accuracy": 79.33
+      },
+      "open": {
+        "n": 150,
+        "rougeL": 63.39,
+        "bleu": 36.56
+      }
+    },
+    "by_category": {
+      "perception": {
+        "n": 130,
+        "closed_accuracy": 82.81
+      },
+      "planning": {
+        "n": 63,
+        "closed_accuracy": 48.0
+      },
+      "prediction": {
+        "n": 107,
+        "closed_accuracy": 88.52
+      }
+    },
+    "by_light": {
+      "day": {
+        "n": 276,
+        "closed_accuracy": 79.86
+      },
+      "night": {
+        "n": 24,
+        "closed_accuracy": 72.73
+      }
+    }
+  }
+}
