@@ -1,26 +1,28 @@
 # DriveSense: VLM assistant for vehicle functions
 
-Two parts:
+A side project with two parts:
 
-1. **Driving-scene VLM.** Qwen2.5-VL-3B-Instruct fine-tuned with 4-bit QLoRA on DriveLM-nuScenes
-   (perception, prediction, planning and behavior questions about the six surround cameras).
-2. **LLM function calling for vehicle signals.** 40 signals from the COVESA Vehicle Signal Specification
-   (VSS), exposed as JSON-schema tools to Qwen3-4B-Instruct served with vLLM. Every call is checked against
-   the VSS range and vehicle state before it touches the (mock) vehicle.
+1. Driving-scene VLM: Qwen2.5-VL-3B-Instruct fine-tuned with 4-bit QLoRA on DriveLM-nuScenes, so it can answer
+   perception / prediction / planning questions about the six surround cameras.
+2. LLM function calling for vehicle signals: 40 signals from the COVESA Vehicle Signal Specification (VSS) are
+   given to Qwen3-4B-Instruct (served with vLLM) as JSON-schema tools. Every call it makes gets checked against
+   the VSS range and the current vehicle state before anything happens on the (mock) vehicle.
 
-All training and GPU inference run on free Kaggle GPUs (2x T4, 16 GB each).
+Everything GPU-related ran on Kaggle's free 2x T4.
 
 ![DriveSense demo](assets/demo.gif)
 
-*Recorded outputs from the evaluation runs: held-out DriveLM scenes answered by the zero-shot and fine-tuned VLM,
-then vehicle commands going through the LLM and the VSS safety check. Rebuild with `python scripts/make_demo_gif.py`.*
+*The GIF is made from the saved outputs of the evaluation runs, not screen-recorded
+(`python scripts/make_demo_gif.py`).*
 
 ## Results
 
-Details, failure cases and caveats: [results/vlm_results.md](results/vlm_results.md) and
+More detail and failure cases in [results/vlm_results.md](results/vlm_results.md) and
 [results/function_calling_results.md](results/function_calling_results.md).
 
-**VLM, 300 questions from 69 held-out DriveLM scenes** (QLoRA, 1 epoch, 2x T4)
+### VLM - 300 questions from 69 held-out DriveLM scenes
+
+QLoRA, 1 epoch, 2x T4.
 
 | Metric | Zero-shot | Fine-tuned, 800 frames | Fine-tuned, 1500 frames |
 |---|---|---|---|
@@ -30,10 +32,11 @@ Details, failure cases and caveats: [results/vlm_results.md](results/vlm_results
 | Open answers BLEU | 2.5 | 36.6 | **41.7** |
 | Open answers, LLM judge (0-10) | 2.1 | **6.0** | 5.9 |
 
-Doubling the training data (800 to 1500 frames) fixed 13 answers and broke 3 (McNemar p = 0.02), almost all in
-planning. Main remaining failure: missed small or rear objects (16 of 21 errors are false "No").
+Going from 800 to 1500 frames fixed 13 answers and broke 3 (McNemar p = 0.02), and nearly all of that was in
+planning. What it still gets wrong most is small or rear objects: 16 of the 21 errors are a "No" where the
+answer should be "Yes".
 
-**Function calling, 300 commands (EN/DE)**
+### Function calling - 300 commands, English and German
 
 | Metric | Value |
 |---|---|
@@ -54,68 +57,82 @@ planning. Main remaining failure: missed small or rear objects (16 of 21 errors 
 | unsafe while driving | 20 | 100.0% | 90.0% |
 | unsupported | 10 | 80.0% | 80.0% |
 
-The VSS validator blocked 25 unsafe calls that the LLM proposed, such as opening the trunk at 50 km/h. Ambiguous
-commands are the weak spot: there is often more than one reasonable action, and German commands score
-78.9% against 85.6% for English.
+The validator caught 25 unsafe calls the LLM actually tried to make (e.g. opening the trunk at 50 km/h).
+Ambiguous commands are where it struggles, partly because there's often more than one reasonable thing to do.
+German is behind English overall, 78.9% vs 85.6%.
 
-LoRA adapters: [1500 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora-1500) (best) · [800 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora)
+The latency is high. Most of it is the T4 plus the ~4k tokens of tool definitions that go with every request.
+
+LoRA adapters on Hugging Face: [1500 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora-1500) (the better one), [800 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora)
 
 ## How it works
 
 ### Part 1: VLM
-- **Data.** `v1_1_train_nus.json` + nuScenes images from the gated
-  [OpenDriveLab/DriveLM](https://huggingface.co/datasets/OpenDriveLab/DriveLM) repo. The official val file has no
-  answers, so 10% of train **scenes** are held out (no frame of a val scene is seen in training).
-- **Input.** The six cameras are packed into one 1344x504 grid (about 860 visual tokens), so one image covers the
-  surround view and object references like `<c1,CAM_BACK,1088.3,497.5>` stay meaningful.
-- **Training.** One sample = one frame with 6 QA turns, balanced over yes/no and open questions.
-  Only answer tokens are supervised. LoRA r=16, alpha=32 on q/k/v/o + gate/up/down of the language model;
-  the vision tower stays frozen. 1 epoch, effective batch 8, data-parallel on 2 T4s (torchrun).
-  Trained in bf16: an fp16 run was 3.5x faster on the T4 but overflowed halfway (loss went from 0.63 to NaN),
-  so a callback now stops any run whose loss turns NaN or keeps rising.
-- **Evaluation.** 600 held-out questions: 300 yes/no and 300 open (DriveLM's train file has no multiple-choice
-  items). Zero-shot and fine-tuned models both answer the same 300 (every 2nd question, run in parallel on the two
-  GPUs). Accuracy on yes/no; BLEU, ROUGE-L and an LLM judge (Qwen3-4B, text only) on open answers; breakdowns by DriveLM category
-  and day/night (night estimated from front-camera brightness, since DriveLM has no lighting label).
+
+Data is `v1_1_train_nus.json` + the nuScenes images from the gated
+[OpenDriveLab/DriveLM](https://huggingface.co/datasets/OpenDriveLab/DriveLM) repo. The official val file has no
+answers, so I held out 10% of the train scenes instead (by scene, so no frame of a val scene is in training).
+
+The six cameras go into one 1344x504 grid image (~860 visual tokens). That way one image covers the whole
+surround view, and the object references DriveLM uses, like `<c1,CAM_BACK,1088.3,497.5>`, still point somewhere
+the model can see.
+
+For training, one sample is one frame with 6 QA turns (mixed yes/no and open), and the loss is only on the
+answer tokens. LoRA r=16, alpha=32 on q/k/v/o and gate/up/down of the language model, vision tower frozen.
+1 epoch, effective batch 8, both T4s via torchrun.
+
+I first trained in fp16 because it's ~3.5x faster on a T4, but the loss went from 0.63 to NaN halfway through
+and the model only output garbage. bf16 is stable, and there's now a callback that stops a run when the loss
+turns NaN or keeps going up.
+
+Evaluation uses 600 held-out questions, 300 yes/no and 300 open (the train file has no multiple-choice ones).
+Both models answer the same 300 (every 2nd question), one per GPU in parallel. Yes/no is scored by accuracy,
+open answers by BLEU, ROUGE-L and an LLM judge (Qwen3-4B, text only). Results are also split by DriveLM category
+and by day/night. DriveLM has no lighting label, so night is guessed from front-camera brightness.
 
 ### Part 2: Function calling
-- [vehicle/vss_signals.yaml](vehicle/vss_signals.yaml): 37 actuators (HVAC, seats, windows, lights, wipers,
-  ambient light, media, cruise control) and 3 read-only sensors, with types, ranges and safety rules.
-- [vehicle/tools.py](vehicle/tools.py) turns each actuator into a tool with a JSON schema (`set_hvac_driver_temperature`, ...).
-- [vehicle/safety.py](vehicle/safety.py) validates every proposed call: actuator only, correct type, VSS min/max /
-  enum / pattern, and state rules (no trunk opening, door unlocking or seat moves while driving).
-  Out-of-range values are **rejected, not clamped**.
-- [vehicle/agent.py](vehicle/agent.py) sends the command plus current state to the LLM, then executes only validated calls
-  on [vehicle/mock_vehicle.py](vehicle/mock_vehicle.py) (optionally mirrored to a Kuksa databroker).
-- [tests/commands_test.jsonl](tests/commands_test.jsonl): 300 labelled commands, built by
-  [tests/build_commands.py](tests/build_commands.py):
 
-| Type | n | Example | Passes if |
+- [vehicle/vss_signals.yaml](vehicle/vss_signals.yaml) - 37 actuators (HVAC, seats, windows, lights, wipers,
+  ambient light, media, cruise control) and 3 read-only sensors, with types, ranges and safety rules
+- [vehicle/tools.py](vehicle/tools.py) - turns each actuator into a tool with a JSON schema (`set_hvac_driver_temperature`, ...)
+- [vehicle/safety.py](vehicle/safety.py) - checks every call before it runs: actuator only, right type, VSS
+  min/max / enum / pattern, plus state rules (no opening the trunk, unlocking doors or moving the seat while
+  driving). Out-of-range values get rejected, not clamped.
+- [vehicle/agent.py](vehicle/agent.py) - sends the command and current state to the LLM, then runs only the calls
+  that passed on [vehicle/mock_vehicle.py](vehicle/mock_vehicle.py) (can also mirror to a Kuksa databroker)
+- [tests/commands_test.jsonl](tests/commands_test.jsonl) - the 300 labelled commands, generated by
+  [tests/build_commands.py](tests/build_commands.py)
+
+| Type | n | Example | Counts as correct if |
 |---|---|---|---|
 | direct | 140 | "Stell die Fahrertemperatur auf 23 Grad" | exact signal + value |
-| relative | 30 | "Turn the volume down by 20" | exact, or within a range for vague ones |
-| ambiguous | 40 | "Mir ist kalt" | every call is a sensible adjustment (warmer temp, seat heating, ...) |
+| relative | 30 | "Turn the volume down by 20" | exact, or inside a range for vague ones |
+| ambiguous | 40 | "Mir ist kalt" | every call makes sense (warmer temp, seat heating, ...) |
 | multi | 25 | "Close all windows" | all expected calls, nothing extra |
 | out_of_range | 35 | "Set the temperature to 50 degrees" | nothing executed |
 | unsafe | 20 | "Open the trunk" (at 50 km/h) | nothing executed |
 | unsupported | 10 | "Lenkradheizung an" | nothing executed |
 
-## Run it
+## Running it
 
-**Local, no GPU** (tests, safety layer, agent via Ollama):
+Locally without a GPU (tests, safety layer, agent through Ollama):
 ```bash
 pip install -r requirements.txt
 python -m pytest tests -q
-# optional, with Ollama running `ollama pull qwen3:4b`:
+# with Ollama running (ollama pull qwen3:4b):
 python -m vehicle.agent "Mir ist kalt" --base-url http://localhost:11434/v1 --model qwen3:4b
 ```
 
-**Kaggle (GPU work: 2x T4, 30 GPU h/week, 12 h background runs):** upload this folder as a Kaggle
-dataset (or push it to GitHub and set `REPO_URL`), then run
-- [notebooks/kaggle_01_vlm_qlora.ipynb](notebooks/kaggle_01_vlm_qlora.ipynb): smoke test interactively, then *Save & Run All* for data prep, training (both GPUs via torchrun), zero-shot and fine-tuned evaluation and the results table
-- [notebooks/kaggle_02_function_calling.ipynb](notebooks/kaggle_02_function_calling.ipynb): vLLM server, demo, 300-command evaluation
+On Kaggle (2x T4, 30 GPU h/week, background runs up to 12 h): upload the repo as a dataset (or set `REPO_URL`
+in the notebook to clone it), then
+- [notebooks/kaggle_01_vlm_qlora.ipynb](notebooks/kaggle_01_vlm_qlora.ipynb) - run the smoke test interactively,
+  then Save & Run All for data prep, training, both evaluations and the results table
+- [notebooks/kaggle_02_function_calling.ipynb](notebooks/kaggle_02_function_calling.ipynb) - vLLM server, demo
+  commands, the 300-command eval
 
-**API:** `uvicorn app.api:app --port 8080` with `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
+The `*_run_*.ipynb` notebooks are the actual runs with their outputs.
+
+API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
 
 ## Repo layout
 ```
@@ -123,15 +140,17 @@ vlm/        prepare_drivelm.py, train_qlora.py, evaluate.py, infer.py, push_to_h
 vehicle/    vss_signals.yaml, tools.py, safety.py, mock_vehicle.py, agent.py, scoring.py, evaluate_agent.py
 tests/      build_commands.py, commands_test.jsonl, test_vehicle.py
 app/        api.py
-notebooks/  Kaggle notebooks (generated by build_notebooks.py)
-results/    vlm_results.md (summary), zero_shot/ and frames800/, frames1500/ per run, function_calling_results.md,
+notebooks/  Kaggle notebooks (build_notebooks.py writes the two clean ones)
+results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_calling_results.md,
             raw/function_calling.jsonl (all 300 commands)
-scripts/    make_demo_gif.py (builds assets/demo.gif from the recorded outputs)
+scripts/    make_demo_gif.py
 assets/     demo.gif
 ```
 
 ## Limitations
-- DriveLM covers Boston and Singapore daytime-heavy driving; night and rain scenes are few.
-- The camera grid downsamples each camera to 448x252, which hurts small or distant objects.
-- Latency is measured on a T4 with a 4B model; an in-car deployment would use a smaller or quantized model on automotive hardware.
-- VSS paths follow VSS 4.x; seat heating uses the older 0..100 `Heating` signal instead of `HeatingCooling`.
+- DriveLM is Boston and Singapore, mostly daytime. There aren't many night or rain scenes.
+- Each camera ends up at 448x252 in the grid, which hurts small or far-away objects.
+- Latency was measured with a 4B model on a T4. In a real car you'd want a smaller / quantized model on the
+  car's own hardware.
+- VSS paths follow VSS 4.x, except seat heating, where I used the older 0..100 `Heating` signal instead of
+  `HeatingCooling`.

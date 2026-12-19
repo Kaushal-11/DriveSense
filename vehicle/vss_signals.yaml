@@ -3,8 +3,7 @@
 #
 # min/max are the limits the safety layer enforces before any write. Where VSS defines
 # no range (e.g. HVAC temperature), the limit is a design choice for a passenger car.
-# Note: VSS 4.x renamed Seat.*.Heating to HeatingCooling (-100..100); this project keeps
-# the simpler 0..100 Heating signal.
+# VSS 4.x renamed Seat.*.Heating to HeatingCooling (-100..100). I kept the simpler 0..100 Heating signal.
 #
 # safety.block_when_moving:        any write is rejected while Vehicle.Speed > 0
 # safety.block_values_when_moving: only these values are rejected while moving

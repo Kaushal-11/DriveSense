@@ -1,7 +1,6 @@
-"""Generate the Kaggle notebooks. Run: python notebooks/build_notebooks.py
+"""Writes the two Kaggle notebooks. I keep the cells here so they're easier to diff and edit.
 
-Kaggle: 2x T4, 30 GPU h/week, 12 h per session. Long work runs as a background
-"Save & Run All" version; everything in /kaggle/working becomes that version's output.
+    python notebooks/build_notebooks.py
 """
 from __future__ import annotations
 
@@ -36,22 +35,22 @@ N_GPU = torch.cuda.device_count()
 print(f'Run type: {RUN_TYPE} | GPUs: {N_GPU}')
 
 def find(pattern):
-    """First match anywhere under the attached inputs (dataset paths differ between accounts)."""
+    # dataset paths under /kaggle/input change depending on the account, so just search
     hits = sorted(glob.glob(f'/kaggle/input/**/{pattern}', recursive=True))
     return hits[0] if hits else None
 
-# Code: from GitHub (set REPO_URL) or from the uploaded 'drivesense-code' dataset.
-REPO_URL = ''   # e.g. 'https://github.com/<you>/drivesense.git' (public repo)
+# code comes from the drivesense-code dataset, or from github if REPO_URL is set
+REPO_URL = ''   # e.g. https://github.com/Kaushal-11/DriveSense.git
 CODE = f'{W}/drivesense'
 if REPO_URL:
     !rm -rf $CODE && git clone -q $REPO_URL $CODE
 else:
     src = find('vlm/common.py')
-    assert src, 'Code not found: Add Input -> your drivesense-code dataset'
+    assert src, 'code not found - add the drivesense-code dataset as input'
     shutil.copytree(os.path.dirname(os.path.dirname(src)), CODE, dirs_exist_ok=True)
 os.chdir(CODE)
-os.environ['PYTHONPATH'] = CODE   # `python -m vlm...` / `vehicle...` work from any folder
-print('Code folder:', CODE)
+os.environ['PYTHONPATH'] = CODE   # so python -m vlm.xxx works even if the cwd changes
+print('code:', CODE)
 '''
 
 PIP = r'''
@@ -61,54 +60,50 @@ try:
     os.environ['HF_TOKEN'] = UserSecretsClient().get_secret('HF_TOKEN')
     print('HF_TOKEN loaded')
 except Exception as e:
-    print('HF_TOKEN secret not attached (Add-ons -> Secrets):', e)
+    print('no HF_TOKEN secret (Add-ons > Secrets), upload will be skipped:', e)
 '''
 
 VLM = [
     ("markdown", """
-# DriveSense Part 1: QLoRA fine-tuning of Qwen2.5-VL-3B on DriveLM-nuScenes (Kaggle)
+# Part 1 - QLoRA fine-tuning Qwen2.5-VL-3B on DriveLM-nuScenes
 
-**Notebook settings (right panel):** Accelerator **GPU T4 x2**, Internet **On** (needs a phone-verified Kaggle
-account), Add-ons → Secrets → attach `HF_TOKEN`. Input: your `drivesense-code` dataset.
+Settings: GPU T4 x2, internet on, `HF_TOKEN` under Add-ons > Secrets, and the `drivesense-code` dataset as input.
 
-**How to run**
-1. *Interactive* (Run All while editing): setup, data preparation and the 5-minute smoke test.
-   Training does **not** start here. Read the speed line, set `FRAMES`, then stop the session.
-2. *Background*: **Save Version → Save & Run All (Commit)**. Runs everything (data, training on both GPUs,
-   zero-shot and fine-tuned evaluation, report) for up to 12 h, even with the browser closed.
-   Results appear in the version's **Output** tab.
+How I run it:
+1. Run All interactively first. That only does setup, data prep and a short smoke test (no training).
+   Check the speed line it prints, pick `FRAMES`, then stop the session.
+2. Then Save Version > Save & Run All. The background version does the training on both GPUs plus both
+   evaluations. It keeps running with the browser closed (12 h limit).
 
-Attach an earlier version's output as an input to reuse its prepared data (`processed.tar`) and zero-shot
-answers (saves ~20 min), or to resume an unfinished run with the same `FRAMES`. Each run writes to its own
-`checkpoints/qwen25vl-3b-drivelm-frames<N>/` and `results/frames<N>/`; zero-shot answers stay in `results/zero_shot/`.
+If you attach the output of an earlier version, it reuses `processed.tar` and the zero-shot answers (saves
+~20 min) and can resume an unfinished run with the same `FRAMES`. Every run gets its own
+`checkpoints/qwen25vl-3b-drivelm-frames<N>/` and `results/frames<N>/` folder.
 
-The output is kept to a few dozen files (the ~2,000 camera grids are packed into one `processed.tar`).
-The last cell also **prints every result file into this notebook**, so the numbers and answers survive even if
-the Output tab is empty.
+Note: my first run had an empty Output tab (too many files, I think), so the camera grids get packed into
+one tar now and the last cell prints all result files into the notebook as a backup.
 """),
     ("code", "!nvidia-smi"),
     ("code", SETUP),
     ("code", PIP),
     ("code", r'''
-# ---- settings -------------------------------------------------------------
-FRAMES = 1500         # training frames (1 epoch). bf16 on 2x T4: 800 ~ 1.9 h, 1500 ~ 3.6 h
-RUN_NAME = f'frames{FRAMES}'   # each run gets its own checkpoints/ and results/ folder, so runs can be compared
-DTYPE = 'bf16'        # bf16: stable. 'fp16' is ~3.5x faster on a T4 but overflowed in a full run (loss -> NaN).
-FULL_RUN = not INTERACTIVE   # training + evaluation only in the background Save & Run All version
-HF_REPO = ''          # e.g. f'your-hf-user/qwen2.5-vl-3b-drivelm-qlora-{FRAMES}' (a new repo per run keeps older models)
+# settings
+FRAMES = 1500                  # 1 epoch. on 2x T4 with bf16: 800 frames ~1.9 h, 1500 ~3.6 h
+RUN_NAME = f'frames{FRAMES}'
+DTYPE = 'bf16'                 # fp16 is ~3.5x faster on T4 but the loss went to NaN around step 80
+FULL_RUN = not INTERACTIVE     # only train/eval in the background version
+HF_REPO = ''                   # e.g. f'Kaushalb11/qwen2.5-vl-3b-drivelm-qlora-{FRAMES}', leave empty to skip upload
 os.environ['DRIVESENSE_DTYPE'] = DTYPE
 LAUNCH = f'torchrun --nproc_per_node {N_GPU}' if N_GPU > 1 else 'python'
-print('RUN_NAME =', RUN_NAME, '| FULL_RUN =', FULL_RUN, '| launcher:', LAUNCH, '| dtype:', DTYPE)
+print(RUN_NAME, '| full run:', FULL_RUN, '|', LAUNCH, '|', DTYPE)
 '''),
     ("code", r'''
-# Reuse results from an earlier version of this notebook if its output is attached (inputs are read-only):
-# the prepared data, the zero-shot answers (shared by all runs) and, to resume, this run's own checkpoints.
-# Prepared data lives in /tmp during the run (thousands of images) and is saved as one processed.tar at the end.
+# reuse stuff from an older version's output if it's attached: prepared data, zero-shot answers, checkpoints
+# (data goes to /tmp, not /kaggle/working, so the output doesn't fill up with images)
 DATA = '/tmp/processed'
 tar = find('processed.tar')
 if tar and not os.path.exists(f'{DATA}/val.jsonl'):
     !tar -xf {tar} -C /tmp
-    print('Reusing prepared data from', tar)
+    print('reusing data from', tar)
 os.makedirs(f'{W}/results/zero_shot', exist_ok=True)
 zs = find('results/zero_shot/predictions.jsonl')
 if zs and not os.path.exists(f'{W}/results/zero_shot/predictions.jsonl'):
@@ -116,30 +111,29 @@ if zs and not os.path.exists(f'{W}/results/zero_shot/predictions.jsonl'):
         shutil.copy(f, f'{W}/results/zero_shot/')
 HAVE_ZS = os.path.exists(f'{W}/results/zero_shot/predictions.jsonl')
 CKPT = f'{W}/checkpoints/qwen25vl-3b-drivelm-{RUN_NAME}'
-RES = f'{W}/results/{RUN_NAME}'          # this run's fine-tuned answers, table and comparison
+RES = f'{W}/results/{RUN_NAME}'
 os.makedirs(RES, exist_ok=True)
-# Resume only from unfinished checkpoints of the same run name. Older runs (other names) are never touched,
-# so their adapter can't be mistaken for this run's.
+# only resume from the same run name, and not from a run that diverged
 prev = find(f'checkpoints/qwen25vl-3b-drivelm-{RUN_NAME}')
 if prev and (os.path.exists(f'{prev}/FAILED.txt') or not glob.glob(f'{prev}/checkpoint-*')):
     prev = None
 if prev and not os.path.exists(CKPT):
     shutil.copytree(prev, CKPT, ignore=shutil.ignore_patterns('adapter'))
-    print('Resuming from previous checkpoints:', os.listdir(CKPT))
+    print('resuming from', os.listdir(CKPT))
 os.environ.update(W=W, DATA=DATA, CKPT=CKPT, RES=RES)
-print('DATA:', DATA, '| zero-shot answers available:', HAVE_ZS, '| results ->', RES)
+print('data:', DATA, '| have zero-shot answers:', HAVE_ZS, '| results:', RES)
 '''),
-    ("markdown", "## 1. Data (~20 min: downloads 3.5 GB of DriveLM images, holds out 10% of scenes, builds camera grids)"),
+    ("markdown", "## 1. Data\nDownloads the DriveLM json + images (3.5 GB), holds out 10% of the scenes and builds the 6-camera grids. ~20 min."),
     ("code", """
 if not os.path.exists(f'{DATA}/val.jsonl'):
     !python -m vlm.prepare_drivelm --data-dir /tmp/drivelm --out-dir $DATA --max-train-frames 1500 --qa-per-frame 6 --val-questions 600
 """),
-    ("markdown", "## 2. Smoke test (interactive only, about 5 min)\nPrints the precision, the loss (must not be NaN), `Speed: ... s per frame` and time estimates for 500 / 800 / 1000 / 1500 frames."),
+    ("markdown", "## 2. Smoke test (interactive only, ~5 min)\n16 samples. Check that the loss isn't NaN and look at the `Speed:` line to estimate how many frames fit in the time."),
     ("code", """
 if INTERACTIVE:
     !{LAUNCH} -m vlm.train_qlora --data-dir $DATA --output-dir /tmp/smoke --max-samples 16 --epochs 1 --save-steps 1000
 """),
-    ("markdown", "## 3. Training (background run)"),
+    ("markdown", "## 3. Training"),
     ("code", """
 if FULL_RUN:
     !{LAUNCH} -m vlm.train_qlora --data-dir $DATA --output-dir $CKPT --max-samples $FRAMES --epochs 1
@@ -147,8 +141,8 @@ TRAIN_OK = os.path.exists(f'{CKPT}/adapter/adapter_model.safetensors') and not o
 if FULL_RUN:
     print('Training OK' if TRAIN_OK else 'TRAINING FAILED: ' + (open(f'{CKPT}/FAILED.txt').read() if os.path.exists(f'{CKPT}/FAILED.txt') else 'no adapter saved'))
 """),
-    ("markdown", "If training failed, the fine-tuned evaluation is skipped (zero-shot still runs). The divergence guard stops a broken run within minutes."),
-    ("markdown", "## 4. Evaluation (background run)\nFine-tuned and zero-shot on the same 300 held-out questions (every 2nd of 600), one model per GPU at the same time."),
+    ("markdown", "If training failed (FAILED.txt), only the zero-shot eval runs."),
+    ("markdown", "## 4. Evaluation\nSame 300 held-out questions for both models (every 2nd of the 600). Zero-shot runs on GPU 1 at the same time as the fine-tuned model on GPU 0."),
     ("code", r'''
 if FULL_RUN:
     procs = []
@@ -165,7 +159,7 @@ if FULL_RUN:
         print('---- zero-shot log (end) ----')
         print(''.join(l for l in open(f'{W}/zero_shot.log').readlines() if '/300' not in l)[-3000:])
 '''),
-    ("markdown", "## 5. Results table and failures"),
+    ("markdown", "## 5. Results + some wrong answers"),
     ("code", r'''
 import json, collections
 if FULL_RUN and TRAIN_OK and os.path.exists(f'{RES}/fine_tuned/predictions.jsonl'):
@@ -176,25 +170,24 @@ for name, path in (('zero_shot', f'{W}/results/zero_shot/predictions.jsonl'),
         continue
     rows = [json.loads(l) for l in open(path)]
     yn = [r for r in rows if r['type'] == 'yesno']
-    print(f'==== {name}: answer check ====')
+    print(f'==== {name} ====')
     print('yes/no gold first word:', collections.Counter(r['a'].split()[0] for r in yn))
     print('yes/no pred first word:', collections.Counter((r['pred'].split() or [''])[0] for r in yn).most_common(10))
     wrong = [r for r in rows if r.get('correct') is False]
-    print(len(wrong), 'wrong yes/no answers. Examples:')
+    print(len(wrong), 'wrong yes/no answers, e.g.:')
     for r in wrong[:12]:
         print('night' if r.get('night') else 'day', '|', r['category'], '|', r['q'][:120], '\n  gold:', r['a'], '| pred:', r['pred'][:200], '\n')
 '''),
-    ("markdown", "## 6. Upload the adapter to Hugging Face (if `HF_REPO` is set)"),
+    ("markdown", "## 6. Push adapter to HF (only if HF_REPO is set)"),
     ("code", """
 if HF_REPO and TRAIN_OK and os.path.exists(f'{RES}/vlm_comparison.json'):
     !python -m vlm.push_to_hub --adapter $CKPT/adapter --repo-id $HF_REPO --comparison $RES/vlm_comparison.json --frames $FRAMES
 """),
     ("code", """
-# Keep the output small: drop optimizer checkpoints once a good adapter exists, pack the prepared data
-# (~2,000 images) into one file, remove the code copy.
+# cleanup so the output stays small: delete optimizer checkpoints, tar the data, remove the code copy
 if FULL_RUN and TRAIN_OK:
     !rm -rf $CKPT/checkpoint-*
-if os.path.exists(f'{DATA}/val.jsonl') and not tar and not os.path.exists(f'{W}/processed.tar'):   # not if reused
+if os.path.exists(f'{DATA}/val.jsonl') and not tar and not os.path.exists(f'{W}/processed.tar'):
     !tar -cf $W/processed.tar -C /tmp processed
 os.chdir(W)
 !rm -rf $W/drivesense
@@ -203,8 +196,7 @@ print(len(files), 'output files,', round(sum(os.path.getsize(f) for f in files) 
 for f in sorted(files):
     print(f'{os.path.getsize(f)/1e6:9.1f} MB  {f[len(W)+1:]}')
 """),
-    ("markdown", "## 7. Backup: every result file printed here\nIf the Output tab is empty or lost, copy the numbers and answers from this cell. "
-                 "(The adapter weights are binary and can't be printed: set `HF_REPO` to keep a copy on Hugging Face.)"),
+    ("markdown", "## 7. Print all result files\nBackup in case the Output tab is empty again. (Adapter weights can't be printed, that's what HF_REPO is for.)"),
     ("code", r'''
 def show(path, max_chars=None):
     if os.path.exists(path):
@@ -219,32 +211,30 @@ show(f'{W}/results/zero_shot/metrics.json')
 show(f'{RES}/fine_tuned/metrics.json')
 log = f'{CKPT}/adapter/train_log.json'
 if os.path.exists(log):
-    print(f'\n######## {log[len(W)+1:]} (loss per logging step) ########')
+    print(f'\n######## {log[len(W)+1:]} ########')
     for e in json.load(open(log)):
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in e.items()})
 show(f'{CKPT}/adapter/adapter_config.json')
-show(f'{W}/results/zero_shot/predictions.jsonl')   # all answers, one JSON line per question
+show(f'{W}/results/zero_shot/predictions.jsonl')
 show(f'{RES}/fine_tuned/predictions.jsonl')
 '''),
 ]
 
 FC = [
     ("markdown", """
-# DriveSense Part 2: function calling for VSS vehicle signals (vLLM, Kaggle)
+# Part 2 - function calling on VSS signals
 
-**Settings:** Accelerator **GPU T4 x2**, Internet **On**. Input: your `drivesense-code` dataset (only one copy of
-the code). No secret needed.
+Settings: GPU T4 x2, internet on, `drivesense-code` dataset as input. No secrets needed.
 
-Takes about 40 min, so **Run All** interactively is fine (or Save & Run All).
-The model is `Qwen/Qwen3-4B-Instruct-2507` in fp16 on one T4, served by vLLM with the Hermes tool-call parser.
-If vLLM does not start, the notebook falls back to plain transformers automatically (slower, so latency is not
-comparable). The last cell prints every result file into this notebook.
+Takes ~40 min so I just Run All interactively. Model is `Qwen/Qwen3-4B-Instruct-2507` (fp16, one T4) behind
+vLLM with the hermes tool parser. If vLLM doesn't come up it falls back to plain transformers - that works
+but the latency numbers are then meaningless.
 """),
     ("code", "!nvidia-smi"),
     ("code", SETUP),
     ("code", "!pip install -q vllm openai pyyaml pytest sacrebleu rouge-score"),
-    ("code", "!python -m pytest tests -q   # CPU checks: signals, safety layer, labels"),
-    ("markdown", "## 1. Start the vLLM server on GPU 0 (2 to 5 min the first time)"),
+    ("code", "!python -m pytest tests -q"),
+    ("markdown", "## 1. vLLM server on GPU 0\nTakes 2-5 min to load."),
     ("code", """
 import time, urllib.request, json
 os.chdir(CODE)
@@ -256,7 +246,7 @@ server = subprocess.Popen(
 BACKEND = 'hf'
 for _ in range(150):
     if server.poll() is not None:
-        break                       # server process exited: it failed
+        break   # server died
     try:
         urllib.request.urlopen('http://localhost:8000/v1/models', timeout=2); BACKEND = 'openai'; break
     except Exception:
@@ -264,19 +254,19 @@ for _ in range(150):
 if BACKEND == 'openai':
     print('vLLM is up')
 else:
-    print('vLLM did NOT start; falling back to transformers (BACKEND=hf). End of vllm.log:')
+    print('vLLM failed, using transformers instead. vllm.log:')
     print(open(f'{W}/vllm.log').read()[-3000:])
     server.terminate()
 ARGS = f'--backend {BACKEND} --model {MODEL}'
 """),
-    ("markdown", "## 2. Demo: \"Mir ist kalt\""),
+    ("markdown", "## 2. Demo commands"),
     ("code", """!python -m vehicle.agent "Mir ist kalt" {ARGS}"""),
     ("code", """!python -m vehicle.agent "Open the trunk" {ARGS}   # blocked while driving"""),
     ("code", """!python -m vehicle.agent "Set the temperature to 50 degrees" {ARGS}   # out of range: rejected"""),
     ("markdown", "## 3. Evaluate on the 300 labelled commands"),
     ("code", "!python -m vehicle.evaluate_agent {ARGS} --out $W/results/function_calling_results.md --raw $W/results/raw/function_calling.jsonl"),
-    ("markdown", "## 4. LLM judge for the Part 1 open answers (vLLM only, ~10 min)\n"
-                 "Uses the Part 1 answers that are part of the code upload (`results/zero_shot`, `results/frames800`, `results/frames1500`)."),
+    ("markdown", "## 4. LLM judge for the Part 1 open answers\n"
+                 "Reuses the server since it's already running. Reads the Part 1 answers from `results/` in the code upload. ~10 min."),
     ("code", r'''
 if BACKEND == 'openai' and os.path.exists('results/zero_shot/predictions.jsonl'):
     for name in ('zero_shot', 'frames800/fine_tuned', 'frames1500/fine_tuned'):
@@ -286,10 +276,10 @@ if BACKEND == 'openai' and os.path.exists('results/zero_shot/predictions.jsonl')
     for run in ('frames800', 'frames1500'):
         !python -m vlm.evaluate report --zero-shot $W/results/judge/zero_shot --fine-tuned $W/results/judge/{run}/fine_tuned --out $W/results/judge/{run}/vlm_results.md
 else:
-    print('Skipping the judge (needs vLLM and the Part 1 results in the code upload).')
+    print('skipping judge (no vLLM or no Part 1 results)')
 '''),
     ("code", "if BACKEND == 'openai':\n    server.terminate()"),
-    ("markdown", "## 5. Backup: every result file printed here\nIf the Output tab is empty or lost, copy the results from this cell."),
+    ("markdown", "## 5. Print all result files (backup)"),
     ("code", r'''
 def show(path):
     if os.path.exists(path):
@@ -301,7 +291,7 @@ for run in ('frames800', 'frames1500'):
     show(f'{W}/results/judge/{run}/vlm_results.md')
 for name in ('zero_shot', 'frames800/fine_tuned', 'frames1500/fine_tuned'):
     show(f'{W}/results/judge/{name}/metrics.json')
-show(f'{W}/results/raw/function_calling.jsonl')   # every command: calls, validation, reply, latency
+show(f'{W}/results/raw/function_calling.jsonl')
 os.chdir(W)
 !rm -rf $W/drivesense
 '''),

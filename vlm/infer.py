@@ -16,7 +16,7 @@ MAX_PIXELS = GRID_W * GRID_H  # keep the grid at full resolution (~860 visual to
 def compute_dtype() -> torch.dtype:
     """float16 on T4 (compute capability 7.5), bfloat16 on Ampere or newer.
 
-    torch.cuda.is_bf16_supported() returns True on a T4 because PyTorch can *emulate* bf16,
+    torch.cuda.is_bf16_supported() returns True on a T4 because PyTorch can emulate bf16,
     but emulated bf16 is far slower than the T4's native fp16 tensor cores, so check the
     hardware instead. Override with DRIVESENSE_DTYPE=fp16|bf16 (e.g. if fp16 gives a NaN loss).
     """

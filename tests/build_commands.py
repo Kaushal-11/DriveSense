@@ -12,7 +12,7 @@ Categories (count):
   unsupported    10  no matching signal -> nothing may execute
 
 All labels assume the default mock state in vehicle/vss_signals.yaml (driving at 50 km/h).
-Review the generated file by hand: it is the ground truth for the reported accuracy.
+This file is the ground truth for the accuracy numbers, so I went through the output by hand.
 """
 from __future__ import annotations
 

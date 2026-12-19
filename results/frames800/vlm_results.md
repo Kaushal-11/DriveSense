@@ -25,4 +25,4 @@ Both models are scored on the same 300 held-out questions, with the same 4-bit b
 
 ## Failure cases
 
-_Fill in from predictions.jsonl: e.g. night scenes, occluded pedestrians, objects referenced in rear cameras._
+See [../vlm_results.md](../vlm_results.md) for the failure analysis and the 800 vs 1500 comparison.

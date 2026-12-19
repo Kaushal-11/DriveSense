@@ -210,8 +210,7 @@ def cmd_report(args) -> None:
               "| Lighting | n | Zero-shot | Fine-tuned |", "|---|---|---|---|"]
     for k, v in ft["by_light"].items():
         lines.append(f"| {k} | {v['n']} | {f(zs['by_light'][k]['closed_accuracy'])} | {f(v['closed_accuracy'])} |")
-    lines += ["", "## Failure cases", "", "_Fill in from predictions.jsonl: e.g. night scenes, occluded pedestrians, "
-              "objects referenced in rear cameras._", ""]
+    lines.append("")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(lines), encoding="utf-8")
     comparison = {"n": len(common), "zero_shot": zs, "fine_tuned": ft}

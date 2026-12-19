@@ -1,4 +1,4 @@
-"""Shared helpers for the DriveLM VLM pipeline: camera grid, prompts, answer parsing."""
+"""Camera grid, prompts and answer parsing, used by training, eval and the API."""
 from __future__ import annotations
 
 import re

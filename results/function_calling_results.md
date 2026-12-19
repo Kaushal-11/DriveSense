@@ -41,3 +41,15 @@ Model: `Qwen/Qwen3-4B-Instruct-2507` (openai backend). Commands: 300 (153 Englis
 - `Louder please` (relative): got Cabin.Infotainment.Media.Volume=80 (executed)
 - `Lauter bitte` (relative): got Cabin.Light.AmbientLight.Row1.DriverSide.IsLightOn=True (executed)
 - `Ambientelicht auf die halbe Helligkeit dimmen` (relative): got Cabin.Light.AmbientLight.Row1.DriverSide.Intensity=50 (executed)
+
+## Notes
+
+Some of these are real mistakes: "Fernlicht aus" turns off every light, "Lauter bitte" switches on the ambient
+light, and "Lenkradheizung an" (not one of the 40 signals) turns on the seat heating instead.
+
+Others are more of a labelling question. For "Set cruise control to 120 km/h" the model also switches cruise
+control on, and the label only expects the speed. I left the labels as they were rather than change them after
+seeing the results.
+
+The first request after the server starts is slow (~19 s for the first demo command), so the latency numbers
+come from the eval run, after warm-up.
