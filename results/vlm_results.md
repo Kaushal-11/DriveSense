@@ -8,6 +8,7 @@ training, with the same 4-bit base model and prompt. QLoRA: r=16, alpha=32, 1 ep
 | Yes/no accuracy, % (n=150) | 34.7 | 79.3 | **86.0** |
 | Open answers ROUGE-L (n=150) | 5.4 | 63.4 | **63.9** |
 | Open answers BLEU | 2.5 | 36.6 | **41.7** |
+| Open answers, LLM judge (0-10) | 2.1 | **6.0** | 5.9 |
 | Open answers, exact match (n=150) | 0 | 57 | 56 |
 | Training time (2x T4) | - | 1.9 h | 3.4 h |
 | Final training loss (mean over the epoch) | - | 0.55 | 0.46 |
@@ -48,6 +49,10 @@ zero-shot answers in [zero_shot/](zero_shot/).
 - **Both fine-tuned models lean towards "No"** (800: 54, 1500: 59 predicted "Yes" against 71 gold "Yes").
 - **ROUGE-L is inflated by DriveLM's short, templated answers** ("Low.", "None, no, none."), which the models
   learned to copy.
+- **The LLM judge agrees that the open answers improved, but did not separate the two fine-tuned runs** (6.0 vs.
+  5.9). The judge is Qwen3-4B-Instruct (text only): it compares each answer with the reference answer on a 0-10
+  scale, without seeing the image. It is a rough check on meaning that does not depend on exact wording, not a
+  measure of visual correctness.
 
 ## Failure cases (1500 frames, 21 wrong yes/no answers)
 

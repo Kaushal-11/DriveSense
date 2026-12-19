@@ -9,7 +9,8 @@
     "open": {
       "n": 150,
       "rougeL": 5.37,
-      "bleu": 2.52
+      "bleu": 2.52,
+      "llm_judge": 2.08
     }
   },
   "by_category": {
@@ -38,5 +39,6 @@
   },
   "model": "Qwen/Qwen2.5-VL-3B-Instruct",
   "adapter": null,
-  "seconds": 1903
+  "seconds": 1903,
+  "judge_model": "Qwen/Qwen3-4B-Instruct-2507"
 }

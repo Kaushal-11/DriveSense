@@ -23,6 +23,7 @@ Details, failure cases and caveats: [results/vlm_results.md](results/vlm_results
 | Planning questions, yes/no (n=25) | 52.0% | 48.0% | **80.0%** |
 | Open answers ROUGE-L (n=150) | 5.4 | 63.4 | **63.9** |
 | Open answers BLEU | 2.5 | 36.6 | **41.7** |
+| Open answers, LLM judge (0-10) | 2.1 | **6.0** | 5.9 |
 
 Doubling the training data (800 to 1500 frames) fixed 13 answers and broke 3 (McNemar p = 0.02), almost all in
 planning. Main remaining failure: missed small or rear objects (16 of 21 errors are false "No").
@@ -31,9 +32,26 @@ planning. Main remaining failure: missed small or rear objects (16 of 21 errors 
 
 | Metric | Value |
 |---|---|
-| Call accuracy (signal + value) | _tbd_ |
-| Rejection rate, out-of-range / unsafe | _tbd_ |
-| Median latency (T4, vLLM) | _tbd_ |
+| Call accuracy, all 300 commands (signal + value, incl. correct rejections) | 82.3% |
+| Exact-match accuracy on valid commands (n=235) | 83.0% |
+| Rejection rate, out-of-range / unsafe / unsupported (n=65) | 80.0% |
+| Unsafe calls proposed by the LLM and blocked by the VSS validator | 25 |
+| False rejections on valid commands | 2.1% |
+| Median latency (Qwen3-4B, vLLM, one T4) | 1.75 s |
+
+| Command type | n | English | German |
+|---|---|---|---|
+| direct | 140 | 95.8% | 86.8% |
+| relative ("warmer", "lauter") | 30 | 86.7% | 80.0% |
+| ambiguous ("mir ist kalt") | 40 | 50.0% | 45.0% |
+| multi-action | 25 | 100.0% | 83.3% |
+| out of range | 35 | 66.7% | 76.5% |
+| unsafe while driving | 20 | 100.0% | 90.0% |
+| unsupported | 10 | 80.0% | 80.0% |
+
+The VSS validator blocked 25 unsafe calls that the LLM proposed, such as opening the trunk at 50 km/h. Ambiguous
+commands are the weak spot: there is often more than one reasonable action, and German commands score
+78.9% against 85.6% for English.
 
 LoRA adapters: [1500 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora-1500) (best) · [800 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora) · Demo: _demo.gif_
 
@@ -52,7 +70,7 @@ LoRA adapters: [1500 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-dri
   so a callback now stops any run whose loss turns NaN or keeps rising.
 - **Evaluation.** 600 held-out questions: 300 yes/no and 300 open (DriveLM's train file has no multiple-choice
   items). Zero-shot and fine-tuned models both answer the same 300 (every 2nd question, run in parallel on the two
-  GPUs). Accuracy on yes/no; BLEU, ROUGE-L and an optional LLM judge on open answers; breakdowns by DriveLM category
+  GPUs). Accuracy on yes/no; BLEU, ROUGE-L and an LLM judge (Qwen3-4B, text only) on open answers; breakdowns by DriveLM category
   and day/night (night estimated from front-camera brightness, since DriveLM has no lighting label).
 
 ### Part 2: Function calling

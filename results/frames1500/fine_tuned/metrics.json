@@ -9,7 +9,8 @@
     "open": {
       "n": 150,
       "rougeL": 63.89,
-      "bleu": 41.72
+      "bleu": 41.72,
+      "llm_judge": 5.9
     }
   },
   "by_category": {
@@ -38,5 +39,6 @@
   },
   "model": "Qwen/Qwen2.5-VL-3B-Instruct",
   "adapter": "/kaggle/working/checkpoints/qwen25vl-3b-drivelm-frames1500/adapter",
-  "seconds": 2080
+  "seconds": 2080,
+  "judge_model": "Qwen/Qwen3-4B-Instruct-2507"
 }

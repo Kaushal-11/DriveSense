@@ -50,6 +50,8 @@ else:
     assert src, 'Code not found: Add Input -> your drivesense-code dataset'
     shutil.copytree(os.path.dirname(os.path.dirname(src)), CODE, dirs_exist_ok=True)
 os.chdir(CODE)
+os.environ['PYTHONPATH'] = CODE   # `python -m vlm...` / `vehicle...` work from any folder
+print('Code folder:', CODE)
 '''
 
 PIP = r'''
@@ -230,11 +232,13 @@ FC = [
     ("markdown", """
 # DriveSense Part 2: function calling for VSS vehicle signals (vLLM, Kaggle)
 
-**Settings:** Accelerator **GPU T4 x2**, Internet **On**. Input: your `drivesense-code` dataset. Optional input:
-the output of the Part 1 notebook (for the LLM judge in step 4).
+**Settings:** Accelerator **GPU T4 x2**, Internet **On**. Input: your `drivesense-code` dataset (only one copy of
+the code). No secret needed.
 
-Takes about 40 min, so you can run it interactively (Run All) or as **Save & Run All**.
+Takes about 40 min, so **Run All** interactively is fine (or Save & Run All).
 The model is `Qwen/Qwen3-4B-Instruct-2507` in fp16 on one T4, served by vLLM with the Hermes tool-call parser.
+If vLLM does not start, the notebook falls back to plain transformers automatically (slower, so latency is not
+comparable). The last cell prints every result file into this notebook.
 """),
     ("code", "!nvidia-smi"),
     ("code", SETUP),
@@ -242,41 +246,65 @@ The model is `Qwen/Qwen3-4B-Instruct-2507` in fp16 on one T4, served by vLLM wit
     ("code", "!python -m pytest tests -q   # CPU checks: signals, safety layer, labels"),
     ("markdown", "## 1. Start the vLLM server on GPU 0 (2 to 5 min the first time)"),
     ("code", """
-import time, urllib.request
+import time, urllib.request, json
+os.chdir(CODE)
 MODEL = 'Qwen/Qwen3-4B-Instruct-2507'
 os.makedirs(f'{W}/results/raw', exist_ok=True)
 server = subprocess.Popen(
-    f'CUDA_VISIBLE_DEVICES=0 vllm serve {MODEL} --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 '
+    f'CUDA_VISIBLE_DEVICES=0 vllm serve {MODEL} --dtype half --max-model-len 12288 --gpu-memory-utilization 0.88 '
     f'--enable-auto-tool-choice --tool-call-parser hermes --enable-prefix-caching > {W}/vllm.log 2>&1', shell=True)
-for _ in range(120):
+BACKEND = 'hf'
+for _ in range(150):
+    if server.poll() is not None:
+        break                       # server process exited: it failed
     try:
-        urllib.request.urlopen('http://localhost:8000/v1/models', timeout=2); print('vLLM is up'); break
+        urllib.request.urlopen('http://localhost:8000/v1/models', timeout=2); BACKEND = 'openai'; break
     except Exception:
         time.sleep(5)
+if BACKEND == 'openai':
+    print('vLLM is up')
 else:
+    print('vLLM did NOT start; falling back to transformers (BACKEND=hf). End of vllm.log:')
     print(open(f'{W}/vllm.log').read()[-3000:])
+    server.terminate()
+ARGS = f'--backend {BACKEND} --model {MODEL}'
 """),
     ("markdown", "## 2. Demo: \"Mir ist kalt\""),
-    ("code", """!python -m vehicle.agent "Mir ist kalt" --model $MODEL"""),
-    ("code", """!python -m vehicle.agent "Open the trunk" --model $MODEL   # blocked while driving"""),
+    ("code", """!python -m vehicle.agent "Mir ist kalt" {ARGS}"""),
+    ("code", """!python -m vehicle.agent "Open the trunk" {ARGS}   # blocked while driving"""),
+    ("code", """!python -m vehicle.agent "Set the temperature to 50 degrees" {ARGS}   # out of range: rejected"""),
     ("markdown", "## 3. Evaluate on the 300 labelled commands"),
-    ("code", "!python -m vehicle.evaluate_agent --model $MODEL --out $W/results/function_calling_results.md --raw $W/results/raw/function_calling.jsonl"),
-    ("markdown", "## 4. (Optional) LLM judge for the Part 1 open answers\nNeeds the Part 1 notebook's output attached as input."),
+    ("code", "!python -m vehicle.evaluate_agent {ARGS} --out $W/results/function_calling_results.md --raw $W/results/raw/function_calling.jsonl"),
+    ("markdown", "## 4. LLM judge for the Part 1 open answers (vLLM only, ~10 min)\n"
+                 "Uses the Part 1 answers that are part of the code upload (`results/zero_shot`, `results/frames800`, `results/frames1500`)."),
     ("code", r'''
-zs, ft = find('results/zero_shot/predictions.jsonl'), find('results/fine_tuned/predictions.jsonl')
-val = find('processed/val.jsonl')
-if zs and ft:
-    for name, path in (('zero_shot', zs), ('fine_tuned', ft)):
-        shutil.copytree(os.path.dirname(path), f'{W}/results/{name}', dirs_exist_ok=True)
-        !python -m vlm.evaluate judge --run-dir $W/results/{name} --judge-model $MODEL
-    data_arg = f'--data-dir {os.path.dirname(val)}' if val else ''
-    !python -m vlm.evaluate report {data_arg} --zero-shot $W/results/zero_shot --fine-tuned $W/results/fine_tuned --out $W/results/vlm_results.md
+if BACKEND == 'openai' and os.path.exists('results/zero_shot/predictions.jsonl'):
+    for name in ('zero_shot', 'frames800/fine_tuned', 'frames1500/fine_tuned'):
+        if os.path.exists(f'results/{name}/predictions.jsonl'):
+            shutil.copytree(f'results/{name}', f'{W}/results/judge/{name}', dirs_exist_ok=True)
+            !python -m vlm.evaluate judge --run-dir $W/results/judge/{name} --judge-model $MODEL
+    for run in ('frames800', 'frames1500'):
+        !python -m vlm.evaluate report --zero-shot $W/results/judge/zero_shot --fine-tuned $W/results/judge/{run}/fine_tuned --out $W/results/judge/{run}/vlm_results.md
 else:
-    print('Part 1 output not attached; skipping the judge.')
+    print('Skipping the judge (needs vLLM and the Part 1 results in the code upload).')
 '''),
-    ("markdown", "## Fallback: if vLLM does not start\nSame evaluation with plain transformers (slower, so latency numbers are not comparable)."),
-    ("code", "# !python -m vehicle.evaluate_agent --backend hf --model $MODEL --out $W/results/function_calling_results_hf.md"),
-    ("code", "server.terminate()\n!rm -rf $W/drivesense"),
+    ("code", "if BACKEND == 'openai':\n    server.terminate()"),
+    ("markdown", "## 5. Backup: every result file printed here\nIf the Output tab is empty or lost, copy the results from this cell."),
+    ("code", r'''
+def show(path):
+    if os.path.exists(path):
+        print(f'\n######## {path[len(W)+1:]} ########')
+        print(open(path, encoding='utf-8').read())
+
+show(f'{W}/results/function_calling_results.md')
+for run in ('frames800', 'frames1500'):
+    show(f'{W}/results/judge/{run}/vlm_results.md')
+for name in ('zero_shot', 'frames800/fine_tuned', 'frames1500/fine_tuned'):
+    show(f'{W}/results/judge/{name}/metrics.json')
+show(f'{W}/results/raw/function_calling.jsonl')   # every command: calls, validation, reply, latency
+os.chdir(W)
+!rm -rf $W/drivesense
+'''),
 ]
 
 for name, cells in (("kaggle_01_vlm_qlora.ipynb", VLM), ("kaggle_02_function_calling.ipynb", FC)):
