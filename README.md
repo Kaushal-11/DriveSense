@@ -140,7 +140,7 @@ vlm/        prepare_drivelm.py, train_qlora.py, evaluate.py, infer.py, push_to_h
 vehicle/    vss_signals.yaml, tools.py, safety.py, mock_vehicle.py, agent.py, scoring.py, evaluate_agent.py
 tests/      build_commands.py, commands_test.jsonl, test_vehicle.py
 app/        api.py
-notebooks/  Kaggle notebooks (build_notebooks.py writes the two clean ones)
+notebooks/  Kaggle notebooks (the *_run_* ones are the actual runs with outputs)
 results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_calling_results.md,
             raw/function_calling.jsonl (all 300 commands)
 scripts/    make_demo_gif.py
