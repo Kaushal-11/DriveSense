@@ -1,0 +1,919 @@
+{
+  "name": "aws-eu-north-1",
+  "mode": "recall + MCP write",
+  "n": 129,
+  "median_ms": 174.5,
+  "p90_ms": 205.9,
+  "max_ms": 222.9,
+  "median_recall_ms": 96.1,
+  "statuses": {
+    "executed": 101,
+    "no memory": 13,
+    "rejected": 15
+  },
+  "rows": [
+    {
+      "user": "d01",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 94.2,
+      "total_ms": 189.0
+    },
+    {
+      "user": "d01",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 96.7,
+      "total_ms": 160.0
+    },
+    {
+      "user": "d01",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.4,
+      "total_ms": 174.1
+    },
+    {
+      "user": "d01",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 111.5,
+      "total_ms": 190.8
+    },
+    {
+      "user": "d01",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 79.5,
+      "total_ms": 142.6
+    },
+    {
+      "user": "d01",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 80.8,
+      "total_ms": 174.3
+    },
+    {
+      "user": "d02",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 96.0,
+      "total_ms": 191.5
+    },
+    {
+      "user": "d02",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 95.5,
+      "total_ms": 157.2
+    },
+    {
+      "user": "d02",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 95.7,
+      "total_ms": 170.4
+    },
+    {
+      "user": "d02",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 133.2,
+      "total_ms": 210.1
+    },
+    {
+      "user": "d02",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 112.5,
+      "total_ms": 205.9
+    },
+    {
+      "user": "d02",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 95.7,
+      "total_ms": 191.3
+    },
+    {
+      "user": "d03",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 81.3,
+      "total_ms": 159.4
+    },
+    {
+      "user": "d03",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 96.2,
+      "total_ms": 173.9
+    },
+    {
+      "user": "d03",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.3,
+      "total_ms": 161.7
+    },
+    {
+      "user": "d03",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 93.9,
+      "total_ms": 157.5
+    },
+    {
+      "user": "d03",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 80.1,
+      "total_ms": 157.7
+    },
+    {
+      "user": "d03",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 112.6,
+      "total_ms": 175.1
+    },
+    {
+      "user": "d03",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 80.1,
+      "total_ms": 174.6
+    },
+    {
+      "user": "d04",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 134.8,
+      "total_ms": 222.9
+    },
+    {
+      "user": "d04",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 111.1,
+      "total_ms": 204.3
+    },
+    {
+      "user": "d04",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.4,
+      "total_ms": 169.6
+    },
+    {
+      "user": "d04",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 112.2,
+      "total_ms": 206.3
+    },
+    {
+      "user": "d04",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 81.4,
+      "total_ms": 143.6
+    },
+    {
+      "user": "d04",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 79.8,
+      "total_ms": 158.2
+    },
+    {
+      "user": "d05",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 96.5,
+      "total_ms": 174.8
+    },
+    {
+      "user": "d05",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 95.9,
+      "total_ms": 174.6
+    },
+    {
+      "user": "d05",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 95.8,
+      "total_ms": 190.7
+    },
+    {
+      "user": "d05",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 97.0,
+      "total_ms": 175.9
+    },
+    {
+      "user": "d05",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 97.2,
+      "total_ms": 173.1
+    },
+    {
+      "user": "d05",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 113.6,
+      "total_ms": 191.4
+    },
+    {
+      "user": "d05",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 96.1,
+      "total_ms": 173.6
+    },
+    {
+      "user": "d06",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 129.5,
+      "total_ms": 207.1
+    },
+    {
+      "user": "d06",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 95.4,
+      "total_ms": 188.8
+    },
+    {
+      "user": "d06",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.8,
+      "total_ms": 174.9
+    },
+    {
+      "user": "d06",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 80.7,
+      "total_ms": 158.8
+    },
+    {
+      "user": "d06",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 96.0,
+      "total_ms": 158.8
+    },
+    {
+      "user": "d06",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 79.2,
+      "total_ms": 140.5
+    },
+    {
+      "user": "d06",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 115.7,
+      "total_ms": 205.2
+    },
+    {
+      "user": "d07",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 96.5,
+      "total_ms": 190.5
+    },
+    {
+      "user": "d07",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 100.7,
+      "total_ms": 169.4
+    },
+    {
+      "user": "d07",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 95.2,
+      "total_ms": 186.7
+    },
+    {
+      "user": "d07",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 97.4,
+      "total_ms": 192.2
+    },
+    {
+      "user": "d07",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 79.8,
+      "total_ms": 158.7
+    },
+    {
+      "user": "d07",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 112.4,
+      "total_ms": 190.8
+    },
+    {
+      "user": "d07",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 95.6,
+      "total_ms": 174.2
+    },
+    {
+      "user": "d08",
+      "case": "temp_like",
+      "status": "no memory",
+      "recall_ms": 95.3,
+      "total_ms": 95.4
+    },
+    {
+      "user": "d08",
+      "case": "cold",
+      "status": "no memory",
+      "recall_ms": 112.3,
+      "total_ms": 112.3
+    },
+    {
+      "user": "d08",
+      "case": "hot",
+      "status": "no memory",
+      "recall_ms": 95.4,
+      "total_ms": 95.4
+    },
+    {
+      "user": "d08",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 95.8,
+      "total_ms": 174.1
+    },
+    {
+      "user": "d08",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 113.5,
+      "total_ms": 207.5
+    },
+    {
+      "user": "d08",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 111.7,
+      "total_ms": 174.3
+    },
+    {
+      "user": "d08",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 95.7,
+      "total_ms": 174.0
+    },
+    {
+      "user": "d09",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 94.1,
+      "total_ms": 189.1
+    },
+    {
+      "user": "d09",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 95.9,
+      "total_ms": 190.2
+    },
+    {
+      "user": "d09",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 95.5,
+      "total_ms": 190.1
+    },
+    {
+      "user": "d09",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 111.8,
+      "total_ms": 190.2
+    },
+    {
+      "user": "d09",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 80.8,
+      "total_ms": 173.5
+    },
+    {
+      "user": "d09",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 96.6,
+      "total_ms": 159.0
+    },
+    {
+      "user": "d10",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 113.5,
+      "total_ms": 192.2
+    },
+    {
+      "user": "d10",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 95.9,
+      "total_ms": 174.4
+    },
+    {
+      "user": "d10",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 95.5,
+      "total_ms": 158.5
+    },
+    {
+      "user": "d10",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 95.7,
+      "total_ms": 189.8
+    },
+    {
+      "user": "d10",
+      "case": "seat_heat_morning",
+      "status": "no memory",
+      "recall_ms": 174.6,
+      "total_ms": 174.6
+    },
+    {
+      "user": "d10",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 111.6,
+      "total_ms": 206.4
+    },
+    {
+      "user": "d10",
+      "case": "volume",
+      "status": "no memory",
+      "recall_ms": 79.9,
+      "total_ms": 79.9
+    },
+    {
+      "user": "d11",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 78.5,
+      "total_ms": 140.7
+    },
+    {
+      "user": "d11",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 81.0,
+      "total_ms": 174.6
+    },
+    {
+      "user": "d11",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 111.5,
+      "total_ms": 190.0
+    },
+    {
+      "user": "d11",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 111.4,
+      "total_ms": 206.1
+    },
+    {
+      "user": "d11",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 112.0,
+      "total_ms": 174.4
+    },
+    {
+      "user": "d11",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 80.1,
+      "total_ms": 173.8
+    },
+    {
+      "user": "d12",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 129.4,
+      "total_ms": 221.8
+    },
+    {
+      "user": "d12",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 96.2,
+      "total_ms": 189.8
+    },
+    {
+      "user": "d12",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.1,
+      "total_ms": 174.5
+    },
+    {
+      "user": "d12",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 98.0,
+      "total_ms": 191.3
+    },
+    {
+      "user": "d12",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 95.4,
+      "total_ms": 190.2
+    },
+    {
+      "user": "d12",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 95.3,
+      "total_ms": 173.6
+    },
+    {
+      "user": "d12",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 80.8,
+      "total_ms": 174.1
+    },
+    {
+      "user": "d13",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 113.2,
+      "total_ms": 207.7
+    },
+    {
+      "user": "d13",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 79.0,
+      "total_ms": 156.8
+    },
+    {
+      "user": "d13",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.7,
+      "total_ms": 190.0
+    },
+    {
+      "user": "d13",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 96.6,
+      "total_ms": 190.2
+    },
+    {
+      "user": "d13",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 97.2,
+      "total_ms": 159.1
+    },
+    {
+      "user": "d13",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 96.4,
+      "total_ms": 190.0
+    },
+    {
+      "user": "d13",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 96.0,
+      "total_ms": 190.3
+    },
+    {
+      "user": "d14",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 112.8,
+      "total_ms": 207.4
+    },
+    {
+      "user": "d14",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 79.8,
+      "total_ms": 159.1
+    },
+    {
+      "user": "d14",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 95.6,
+      "total_ms": 173.9
+    },
+    {
+      "user": "d14",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 111.7,
+      "total_ms": 191.7
+    },
+    {
+      "user": "d14",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 96.0,
+      "total_ms": 190.1
+    },
+    {
+      "user": "d15",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 79.8,
+      "total_ms": 157.8
+    },
+    {
+      "user": "d15",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 97.9,
+      "total_ms": 160.5
+    },
+    {
+      "user": "d15",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 94.9,
+      "total_ms": 175.3
+    },
+    {
+      "user": "d15",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 112.8,
+      "total_ms": 188.6
+    },
+    {
+      "user": "d15",
+      "case": "seat_heat_morning",
+      "status": "no memory",
+      "recall_ms": 127.4,
+      "total_ms": 127.4
+    },
+    {
+      "user": "d15",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 79.2,
+      "total_ms": 156.0
+    },
+    {
+      "user": "d16",
+      "case": "temp_like",
+      "status": "no memory",
+      "recall_ms": 96.6,
+      "total_ms": 96.6
+    },
+    {
+      "user": "d16",
+      "case": "cold",
+      "status": "no memory",
+      "recall_ms": 92.2,
+      "total_ms": 92.2
+    },
+    {
+      "user": "d16",
+      "case": "hot",
+      "status": "no memory",
+      "recall_ms": 100.5,
+      "total_ms": 100.5
+    },
+    {
+      "user": "d16",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 94.0,
+      "total_ms": 186.3
+    },
+    {
+      "user": "d16",
+      "case": "seat_heat_morning",
+      "status": "executed",
+      "recall_ms": 81.5,
+      "total_ms": 161.1
+    },
+    {
+      "user": "d16",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 94.6,
+      "total_ms": 173.8
+    },
+    {
+      "user": "d16",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 112.2,
+      "total_ms": 189.9
+    },
+    {
+      "user": "d17",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 96.5,
+      "total_ms": 189.2
+    },
+    {
+      "user": "d17",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 112.0,
+      "total_ms": 206.8
+    },
+    {
+      "user": "d17",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 80.6,
+      "total_ms": 160.0
+    },
+    {
+      "user": "d17",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 112.3,
+      "total_ms": 190.8
+    },
+    {
+      "user": "d17",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 110.6,
+      "total_ms": 203.4
+    },
+    {
+      "user": "d17",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 110.8,
+      "total_ms": 205.8
+    },
+    {
+      "user": "d18",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 97.3,
+      "total_ms": 189.3
+    },
+    {
+      "user": "d18",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 95.0,
+      "total_ms": 190.0
+    },
+    {
+      "user": "d18",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 80.3,
+      "total_ms": 158.3
+    },
+    {
+      "user": "d18",
+      "case": "seat_heat_morning",
+      "status": "no memory",
+      "recall_ms": 95.9,
+      "total_ms": 95.9
+    },
+    {
+      "user": "d18",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 95.7,
+      "total_ms": 171.9
+    },
+    {
+      "user": "d18",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 114.5,
+      "total_ms": 175.9
+    },
+    {
+      "user": "d19",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 95.2,
+      "total_ms": 190.7
+    },
+    {
+      "user": "d19",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 79.7,
+      "total_ms": 173.0
+    },
+    {
+      "user": "d19",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 96.8,
+      "total_ms": 174.3
+    },
+    {
+      "user": "d19",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 113.2,
+      "total_ms": 206.5
+    },
+    {
+      "user": "d19",
+      "case": "seat_heat_morning",
+      "status": "no memory",
+      "recall_ms": 80.7,
+      "total_ms": 80.7
+    },
+    {
+      "user": "d19",
+      "case": "volume",
+      "status": "executed",
+      "recall_ms": 110.2,
+      "total_ms": 203.9
+    },
+    {
+      "user": "d20",
+      "case": "temp_like",
+      "status": "executed",
+      "recall_ms": 96.3,
+      "total_ms": 158.0
+    },
+    {
+      "user": "d20",
+      "case": "cold",
+      "status": "executed",
+      "recall_ms": 96.2,
+      "total_ms": 190.1
+    },
+    {
+      "user": "d20",
+      "case": "hot",
+      "status": "executed",
+      "recall_ms": 80.4,
+      "total_ms": 158.8
+    },
+    {
+      "user": "d20",
+      "case": "seat",
+      "status": "rejected",
+      "recall_ms": 96.0,
+      "total_ms": 173.9
+    },
+    {
+      "user": "d20",
+      "case": "seat_heat_morning",
+      "status": "no memory",
+      "recall_ms": 81.2,
+      "total_ms": 81.2
+    },
+    {
+      "user": "d20",
+      "case": "ambient",
+      "status": "executed",
+      "recall_ms": 79.0,
+      "total_ms": 156.6
+    },
+    {
+      "user": "d20",
+      "case": "volume",
+      "status": "no memory",
+      "recall_ms": 97.0,
+      "total_ms": 97.0
+    }
+  ]
+}

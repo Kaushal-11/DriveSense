@@ -177,7 +177,7 @@ Resources:
               - Sid: WriteOwnLogs
                 Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
-                Resource: "arn:aws:logs:*:${aws:PrincipalAccount}:log-group:/aws/lambda/drivesense-ingest:*"
+                Resource: "arn:aws:logs:*:*:log-group:/aws/lambda/drivesense-ingest:*"
               - Sid: VpcNetworkInterfaces
                 Effect: Allow
                 Action:

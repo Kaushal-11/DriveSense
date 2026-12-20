@@ -11,7 +11,9 @@ Things I left out on purpose:
 
 - The Lambda can't write to S3 or delete anything there. It only reads what the car uploaded.
 - The ENI actions need `"Resource": "*"`; AWS doesn't support narrowing them to one VPC for `Describe`.
-- `${aws:PrincipalAccount}` is a policy variable, so the files have no account number in them.
+- `${aws:PrincipalAccount}` is a policy variable, so the files have no account number in them. IAM only
+  accepts a variable in the resource part of an ARN, not in the account field, so the log group ARN
+  uses `*` for the account instead (it still names the one log group).
 - Neither role can read the database password from anywhere; it is passed as a stack parameter into
   the Lambda environment and the instance's `.env` file. For anything longer-lived than a demo I'd
   move it to Secrets Manager or use IAM database authentication.

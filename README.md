@@ -224,25 +224,42 @@ Latency of a personalised request without the LLM (memory agent recall over A2A,
 129 requests: median 116 ms against the docker-compose stack and 37 ms against kind, both on my laptop.
 `python -m eval.latency_eval --name <where>` runs it against any deployment.
 
+I also deployed it on AWS once with one CloudFormation template ([infra/aws/stack.yaml](infra/aws/stack.yaml)),
+measured it and deleted it again. Trip files go to S3, each new file starts a Lambda (container image from
+[infra/lambda_ingest/](infra/lambda_ingest/)) that rebuilds that driver's memories in RDS Postgres + pgvector.
+The agents, MCP server and API run in Docker on one EC2 instance. The database sits in a private subnet with
+an S3 endpoint, so there's no NAT gateway. The vehicle agent had no LLM there, and the ingest uses the rules
+extractor, not the hybrid one. IAM policies are in [infra/iam_policies/](infra/iam_policies/). Region was
+eu-north-1, because a new account on the AWS free plan only allows one region.
+
+- Ingest: 526 day-files for 20 drivers uploaded at once, all processed once with no errors. 10 cold starts
+  (the account allows 10 Lambdas at the same time). Median 1.16 s per file, p90 2.3 s. The very first call
+  took 42 s, most of it loading the embedding model.
+- Same latency test as above, 129 requests: median 175 ms from my laptop in Germany, 24 ms when run on the
+  EC2 instance itself. Opening a connection to Stockholm alone takes about 53 ms, and each request makes two calls.
+  101 executed, 15 rejected, 13 without a memory (102 executed locally, with the hybrid extractor).
+
 API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
 
 ## Repo layout
 ```
 vlm/        prepare_drivelm.py, train_qlora.py, evaluate.py, infer.py, push_to_hub.py, common.py
 vehicle/    vss_signals.yaml, tools.py, safety.py, mock_vehicle.py, agent.py, scoring.py, evaluate_agent.py
-tests/      build_commands.py, commands_test.jsonl, test_vehicle.py, test_memory.py, test_api_mcp.py, test_agents.py
+tests/      build_commands.py, commands_test.jsonl, test_vehicle.py, test_memory.py, test_api_mcp.py, test_agents.py,
+            test_ingest.py
 app/        api.py
 notebooks/  Kaggle notebooks (the *_run_* ones are the actual runs with outputs)
 results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_calling_results.md,
             raw/function_calling.jsonl (all 300 commands), memory_results.md, memory/,
-            agents_results.md, agents/
+            agents_results.md, agents/, latency/
 scripts/    make_demo_gif.py
 assets/     demo.gif
 sim/        generate_drivers.py, ground_truth.json (simulated drivers and trips)
 memory/     schema.py, extract.py, privacy.py, consolidate.py, store.py, schema.sql, embed.py, retrieve.py,
             pipeline.py, service.py
 eval/       memory_eval.py, retrieval_eval.py, hybrid_eval.py, personalization_eval.py, latency_eval.py
-infra/      Dockerfile, docker-compose.yml, helm/drivesense/ (Kubernetes chart)
+infra/      Dockerfile, docker-compose.yml, helm/drivesense/ (Kubernetes chart), aws/ (CloudFormation),
+            lambda_ingest/ (S3 ingest Lambda), iam_policies/
 api/        graphql_schema.py (Strawberry, mounted in app/api.py)
 mcp_server/ server.py (MCP tools over the vehicle and the memory)
 agents/     memory_agent.py, vehicle_agent.py, a2a_util.py, fake_llm.py (tests only), cards/
