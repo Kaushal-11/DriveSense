@@ -1,0 +1,141 @@
+{
+  "backend": "Qwen/Qwen3-4B-Instruct-2507",
+  "max_tokens": 256,
+  "drivers": 20,
+  "skipped": [
+    {
+      "user": "d01",
+      "case": "seat",
+      "why": "truth 320 mm > VSS max 300"
+    },
+    {
+      "user": "d02",
+      "case": "seat",
+      "why": "truth 320 mm > VSS max 300"
+    },
+    {
+      "user": "d09",
+      "case": "seat",
+      "why": "truth 310 mm > VSS max 300"
+    },
+    {
+      "user": "d14",
+      "case": "seat",
+      "why": "truth 310 mm > VSS max 300"
+    },
+    {
+      "user": "d18",
+      "case": "seat",
+      "why": "truth 350 mm > VSS max 300"
+    }
+  ],
+  "memory": {
+    "n": 129,
+    "accuracy": 93.0,
+    "by_case": {
+      "ambient": {
+        "n": 18,
+        "accuracy": 100.0
+      },
+      "cold": {
+        "n": 20,
+        "accuracy": 95.0
+      },
+      "hot": {
+        "n": 20,
+        "accuracy": 100.0
+      },
+      "seat": {
+        "n": 15,
+        "accuracy": 100.0
+      },
+      "seat_heat_morning": {
+        "n": 16,
+        "accuracy": 68.8
+      },
+      "temp_like": {
+        "n": 20,
+        "accuracy": 90.0
+      },
+      "volume": {
+        "n": 20,
+        "accuracy": 95.0
+      }
+    },
+    "by_lang": {
+      "de": {
+        "n": 64,
+        "accuracy": 95.3
+      },
+      "en": {
+        "n": 65,
+        "accuracy": 90.8
+      }
+    },
+    "median_ms": 2368.0,
+    "median_llm_ms": 2352.4,
+    "median_memory_ms": 13.8,
+    "median_prompt_tokens": 5318,
+    "median_cached_tokens": 0,
+    "median_completion_tokens": 24,
+    "finish_reasons": {
+      "tool_calls": 129
+    },
+    "memory_had_right_value": 90.7,
+    "accuracy_when_memory_right": 100.0
+  },
+  "none": {
+    "n": 129,
+    "accuracy": 19.4,
+    "by_case": {
+      "ambient": {
+        "n": 18,
+        "accuracy": 0.0
+      },
+      "cold": {
+        "n": 20,
+        "accuracy": 55.0
+      },
+      "hot": {
+        "n": 20,
+        "accuracy": 50.0
+      },
+      "seat": {
+        "n": 15,
+        "accuracy": 0.0
+      },
+      "seat_heat_morning": {
+        "n": 16,
+        "accuracy": 25.0
+      },
+      "temp_like": {
+        "n": 20,
+        "accuracy": 0.0
+      },
+      "volume": {
+        "n": 20,
+        "accuracy": 0.0
+      }
+    },
+    "by_lang": {
+      "de": {
+        "n": 64,
+        "accuracy": 18.8
+      },
+      "en": {
+        "n": 65,
+        "accuracy": 20.0
+      }
+    },
+    "median_ms": 1663.1,
+    "median_llm_ms": 1660.8,
+    "median_memory_ms": 0.0,
+    "median_prompt_tokens": 5172,
+    "median_cached_tokens": 0,
+    "median_completion_tokens": 24,
+    "finish_reasons": {
+      "stop": 37,
+      "tool_calls": 92
+    }
+  }
+}

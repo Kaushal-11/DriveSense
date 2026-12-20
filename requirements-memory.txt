@@ -1,7 +1,9 @@
-# memory layer (on top of requirements.txt)
+# memory layer, MCP server and A2A agents (on top of requirements.txt)
 numpy>=1.26
 psycopg[binary]>=3.2
 pgvector>=0.3
 fastembed>=0.4
 strawberry-graphql[fastapi]>=0.240
 mcp>=2.0
+a2a-sdk[http-server]>=1.4
+httpx>=0.28

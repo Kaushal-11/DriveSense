@@ -1,0 +1,34 @@
+{
+  "name": "DriveSense memory agent",
+  "description": "Keeps what the car has learned about each driver (preferences, habits, facts) and answers questions about it. Every memory points back to the trips it came from.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {"url": "http://localhost:8101", "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}
+  ],
+  "capabilities": {"streaming": false},
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json"],
+  "skills": [
+    {
+      "id": "recall",
+      "name": "Recall driver context",
+      "description": "Memories relevant to a request, filtered by time of day and trip purpose, plus the settings this driver usually wants right now (checked against the VSS limits). Input: {\"skill\": \"recall\", \"user_id\", \"request\", \"time\"?, \"purpose\"?, \"k\"?}",
+      "tags": ["memory", "personalization", "retrieval"],
+      "examples": ["{\"skill\": \"recall\", \"user_id\": \"d01\", \"request\": \"I'm cold\", \"time\": \"2026-12-01T07:40\"}"]
+    },
+    {
+      "id": "remember",
+      "name": "Store a stated preference",
+      "description": "Store something the driver said about themselves. Needs the sentence as evidence; health and other sensitive details are refused. Input: {\"skill\": \"remember\", \"user_id\", \"key\", \"value\", \"evidence\", \"context\"?}",
+      "tags": ["memory", "write"],
+      "examples": ["{\"skill\": \"remember\", \"user_id\": \"d01\", \"key\": \"hvac.temperature\", \"value\": 21, \"evidence\": \"remember that I like 21 degrees\"}"]
+    },
+    {
+      "id": "forget",
+      "name": "Forget a memory or a driver",
+      "description": "Delete one memory by id, or everything about a driver (GDPR request). Input: {\"skill\": \"forget\", \"user_id\", \"memory_id\"?}",
+      "tags": ["memory", "gdpr"],
+      "examples": ["{\"skill\": \"forget\", \"user_id\": \"d01\", \"memory_id\": 12}"]
+    }
+  ]
+}

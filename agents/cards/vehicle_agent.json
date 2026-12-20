@@ -1,0 +1,20 @@
+{
+  "name": "DriveSense vehicle agent",
+  "description": "Turns spoken commands (English or German) into VSS signal writes. Asks the memory agent about the driver first, then calls the vehicle through MCP tools; every write goes through the VSS range and safety check.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {"url": "http://localhost:8102", "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}
+  ],
+  "capabilities": {"streaming": false},
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json"],
+  "skills": [
+    {
+      "id": "command",
+      "name": "Handle a driver command",
+      "description": "Input: {\"skill\": \"command\", \"user_id\", \"command\", \"time\"?, \"purpose\"?}. Returns the reply, the signal writes with their status, and the memories that were used.",
+      "tags": ["vehicle", "vss", "function-calling"],
+      "examples": ["{\"skill\": \"command\", \"user_id\": \"d01\", \"command\": \"Mir ist kalt\"}", "{\"skill\": \"command\", \"user_id\": \"d04\", \"command\": \"Set the temperature the way I like it\"}"]
+    }
+  ]
+}

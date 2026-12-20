@@ -1,9 +1,10 @@
 """MCP server for DriveSense: vehicle signals + driver memory as tools.
 
 Tools: read_signal, set_signal (VSS range + safety check), recall_memory, write_memory, recommend,
-plus list_signals so a client can see what exists.
+plus list_signals and vehicle_state so a client can see what exists and what is set.
 
     python -m mcp_server.server                       # stdio, for Claude Desktop / MCP Inspector
+    python -m mcp_server.server --http --port 8103    # streamable HTTP at http://localhost:8103/mcp
     npx @modelcontextprotocol/inspector python -m mcp_server.server
 
 Uses Postgres if DRIVESENSE_DSN is set, otherwise the in-memory store (see memory/service.py).
@@ -47,6 +48,14 @@ def read_signal(path: str) -> dict:
 
 
 @server.tool()
+def vehicle_state() -> dict:
+    """All current signal values, plus the same as a short text listing (what the vehicle agent puts
+    in its LLM prompt)."""
+    v = service.get_vehicle()
+    return {"state": dict(v.state), "text": v.describe_state()}
+
+
+@server.tool()
 def set_signal(path: str, value: Any) -> dict:
     """Set a VSS actuator. Rejected if the value is outside the VSS range or not allowed in the current
     state (e.g. opening the trunk while driving). Returns status 'executed' or 'rejected' with a reason."""
@@ -84,7 +93,17 @@ def recommend(user_id: str, time: str | None = None, purpose: str | None = None)
 
 
 def main() -> None:
-    server.run("stdio")
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--http", action="store_true", help="streamable HTTP instead of stdio")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8103)
+    args = ap.parse_args()
+    if args.http:
+        server.run("streamable-http", host=args.host, port=args.port)
+    else:
+        server.run("stdio")
 
 
 if __name__ == "__main__":

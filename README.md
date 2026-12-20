@@ -83,6 +83,21 @@ Retrieval finds the right memory in the top 3 for 99.2% of 524 request/driver ch
 German 98.5%), ~12 ms per query. The LLM didn't beat rules on signal-based preferences, but it's much
 better at leaving sensitive chat alone.
 
+### Memory agent + vehicle agent (A2A)
+
+The vehicle agent asks the memory agent about the driver before it acts, then sends the tool calls to
+the car through the MCP server. 129 personal requests from the 20 simulated drivers ("set the
+temperature the way I like it", "Mir ist kalt", "my usual seat"), checked against their hidden
+preferences. Details in [results/agents_results.md](results/agents_results.md).
+
+| | with memory agent | without |
+|---|---|---|
+| Car ends up how this driver likes it | 93.0% | 19.4% |
+| Median latency (Qwen3-4B on a T4) | 2.37 s | 1.66 s |
+
+All misses in this run come from the memory layer (it didn't have the right value); when it did, the
+agent got every request right. The memory agent itself takes ~14 ms per request.
+
 LoRA adapters on Hugging Face: [1500 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora-1500) (the better one), [800 frames](https://huggingface.co/Kaushalb11/qwen2.5-vl-3b-drivelm-qlora)
 
 ## How it works
@@ -174,12 +189,25 @@ GraphQL is mounted at `/graphql` in the API (Strawberry, has a GraphiQL page in 
 Mutations: `writeMemory` (needs the evidence, refuses health stuff), `forgetMemory`, `deleteDriver`.
 
 MCP server (official Python SDK), tools `read_signal`, `set_signal`, `recall_memory`, `write_memory`,
-`recommend`, `list_signals`:
+`recommend`, `list_signals`, `vehicle_state`:
 ```bash
 npx @modelcontextprotocol/inspector python -m mcp_server.server
+python -m mcp_server.server --http --port 8103      # streamable HTTP instead of stdio
 ```
 For Claude Desktop see [mcp_server/claude_desktop_config.example.json](mcp_server/claude_desktop_config.example.json).
 Without `DRIVESENSE_DSN` both use an in-memory store loaded from `results/memory/hybrid/`.
+
+Two A2A agents (a2a-sdk), each with an agent card in [agents/cards/](agents/cards/). The vehicle agent
+asks the memory agent about the driver before it calls the LLM, and sends the tool calls to the car
+through the MCP server:
+```bash
+python -m agents.memory_agent --port 8101
+python -m agents.vehicle_agent --port 8102 --memory-agent http://localhost:8101 --mcp http://localhost:8103/mcp \
+    --base-url http://localhost:8000/v1 --model Qwen/Qwen3-4B-Instruct-2507
+curl http://localhost:8101/.well-known/agent-card.json
+```
+With an LLM server running, `--user d01 --command "Mir ist kalt"` runs one command and exits. The
+with/without-memory comparison runs on Kaggle: [notebooks/kaggle_04_agents.ipynb](notebooks/kaggle_04_agents.ipynb).
 
 API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
 
@@ -187,20 +215,22 @@ API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `PO
 ```
 vlm/        prepare_drivelm.py, train_qlora.py, evaluate.py, infer.py, push_to_hub.py, common.py
 vehicle/    vss_signals.yaml, tools.py, safety.py, mock_vehicle.py, agent.py, scoring.py, evaluate_agent.py
-tests/      build_commands.py, commands_test.jsonl, test_vehicle.py
+tests/      build_commands.py, commands_test.jsonl, test_vehicle.py, test_memory.py, test_api_mcp.py, test_agents.py
 app/        api.py
 notebooks/  Kaggle notebooks (the *_run_* ones are the actual runs with outputs)
 results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_calling_results.md,
-            raw/function_calling.jsonl (all 300 commands)
+            raw/function_calling.jsonl (all 300 commands), memory_results.md, memory/,
+            agents_results.md, agents/
 scripts/    make_demo_gif.py
 assets/     demo.gif
 sim/        generate_drivers.py, ground_truth.json (simulated drivers and trips)
 memory/     schema.py, extract.py, privacy.py, consolidate.py, store.py, schema.sql, embed.py, retrieve.py,
             pipeline.py, service.py
-eval/       memory_eval.py, retrieval_eval.py
+eval/       memory_eval.py, retrieval_eval.py, hybrid_eval.py, personalization_eval.py
 infra/      docker-compose.yml (Postgres + pgvector)
 api/        graphql_schema.py (Strawberry, mounted in app/api.py)
 mcp_server/ server.py (MCP tools over the vehicle and the memory)
+agents/     memory_agent.py, vehicle_agent.py, a2a_util.py, fake_llm.py (tests only), cards/
 ```
 
 ## Limitations

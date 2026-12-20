@@ -55,17 +55,25 @@ class AgentResult:
 
 
 class OpenAIBackend:
-    def __init__(self, base_url: str, model: str, api_key: str = "EMPTY", timeout: float = 60):
+    def __init__(self, base_url: str, model: str, api_key: str = "EMPTY", timeout: float = 60,
+                 max_tokens: int = 512):
         from openai import OpenAI
 
         self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout)
         self.model = model
+        self.max_tokens = max_tokens
+        self.last_usage: dict = {}   # token counts of the last call, to see where the time goes
 
     def __call__(self, messages: list[dict], tools: list[dict]) -> tuple[list[dict], str]:
         resp = self.client.chat.completions.create(
             model=self.model, messages=messages, tools=tools, tool_choice="auto",
-            temperature=0, max_tokens=512,
+            temperature=0, max_tokens=self.max_tokens,
         )
+        u = resp.usage
+        self.last_usage = {"prompt_tokens": u.prompt_tokens if u else None,
+                           "completion_tokens": u.completion_tokens if u else None,
+                           "cached_tokens": getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", None),
+                           "finish_reason": resp.choices[0].finish_reason}
         msg = resp.choices[0].message
         calls = []
         for tc in msg.tool_calls or []:
@@ -140,7 +148,7 @@ class VehicleAgent:
 def make_backend(args) -> object:
     if args.backend == "hf":
         return HFBackend(args.model)
-    return OpenAIBackend(args.base_url, args.model, args.api_key)
+    return OpenAIBackend(args.base_url, args.model, args.api_key, max_tokens=getattr(args, "max_tokens", 512))
 
 
 def add_backend_args(ap: argparse.ArgumentParser) -> None:
