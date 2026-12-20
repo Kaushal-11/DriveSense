@@ -1,0 +1,25 @@
+{{- if .Values.loader.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-loader
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      initContainers:
+        - name: wait-for-db
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-c", "import os,time,psycopg\nfor _ in range(60):\n    try: psycopg.connect(os.environ['DRIVESENSE_DSN']).close(); break\n    except Exception: time.sleep(3)"]
+          env:
+            {{- include "ds.env" . | nindent 12 }}
+      containers:
+        - name: loader
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c", "python -m sim.generate_drivers && python -m memory.pipeline --extractor hybrid --dsn $DRIVESENSE_DSN --out /tmp/memory"]
+          env:
+            {{- include "ds.env" . | nindent 12 }}
+{{- end }}

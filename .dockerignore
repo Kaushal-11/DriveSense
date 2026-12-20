@@ -1,0 +1,17 @@
+.git
+.github
+ds_env
+.venv
+**/__pycache__
+.pytest_cache
+data
+checkpoints
+notebooks
+assets
+sim/data
+*.zip
+*.ipynb
+results/zero_shot
+results/frames800
+results/frames1500
+results/raw

@@ -161,3 +161,13 @@ def test_vehicle_agent_over_a2a():
     assert v.state[TEMP] == 24 and ok["calls"][0]["value"] == 24
     assert "error" in bad
     assert card.name == "DriveSense vehicle agent"
+
+
+def test_usual_settings_ignore_car_state_and_round_half_degrees(setup):
+    # the memory agent doesn't know the real car: a seat position is still a valid suggestion while the
+    # (memory agent's own) mock car reports 50 km/h; the car itself refuses it at write time if needed
+    setup.write_memory(mem("t3", "seat.position", 200))
+    setup.write_memory(mem("t3", "hvac.temperature", 21.5))
+    out = run(ask_memory({"skill": "recall", "user_id": "t3", "request": "seat"}))
+    got = {s["key"]: s["value"] for s in out["usual_settings"]}
+    assert got == {"seat.position": 200, "hvac.temperature": 22}

@@ -8,6 +8,7 @@ plain SQL. The memory text gets an embedding for the semantic part of the search
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -92,12 +93,21 @@ class InMemoryStore:
 
 
 class PgStore:
-    def __init__(self, dsn: str, fake_embeddings: bool = False):
+    def __init__(self, dsn: str, fake_embeddings: bool = False, wait_s: float = 60):
         import psycopg
         from pgvector.psycopg import register_vector
 
         self.fake = fake_embeddings
-        self.conn = psycopg.connect(dsn, autocommit=True)
+        # in docker-compose / Kubernetes the database may still be starting: retry for a while
+        deadline = time.monotonic() + wait_s
+        while True:
+            try:
+                self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=5)
+                break
+            except psycopg.OperationalError:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(2)
         self.conn.execute(SCHEMA_SQL.read_text())
         register_vector(self.conn)
 

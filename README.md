@@ -209,6 +209,21 @@ curl http://localhost:8101/.well-known/agent-card.json
 With an LLM server running, `--user d01 --command "Mir ist kalt"` runs one command and exits. The
 with/without-memory comparison runs on Kaggle: [notebooks/kaggle_04_agents.ipynb](notebooks/kaggle_04_agents.ipynb).
 
+Everything in containers (one image, `infra/Dockerfile`): Postgres + pgvector, a loader job that fills
+it with the simulated drivers, the MCP server, both agents and the API:
+```bash
+docker compose -f infra/docker-compose.yml up -d --build
+```
+The same on Kubernetes (kind) with the Helm chart in `infra/helm/drivesense`:
+```bash
+kind create cluster --name drivesense
+kind load docker-image drivesense:latest --name drivesense
+helm install drivesense infra/helm/drivesense --wait
+```
+Latency of a personalised request without the LLM (memory agent recall over A2A, then the MCP write),
+129 requests: median 116 ms against the docker-compose stack and 37 ms against kind, both on my laptop.
+`python -m eval.latency_eval --name <where>` runs it against any deployment.
+
 API: `uvicorn app.api:app --port 8080`, then `POST /ask` (image + question), `POST /command` (`{"text": "..."}`), `GET /state`.
 
 ## Repo layout
@@ -226,8 +241,8 @@ assets/     demo.gif
 sim/        generate_drivers.py, ground_truth.json (simulated drivers and trips)
 memory/     schema.py, extract.py, privacy.py, consolidate.py, store.py, schema.sql, embed.py, retrieve.py,
             pipeline.py, service.py
-eval/       memory_eval.py, retrieval_eval.py, hybrid_eval.py, personalization_eval.py
-infra/      docker-compose.yml (Postgres + pgvector)
+eval/       memory_eval.py, retrieval_eval.py, hybrid_eval.py, personalization_eval.py, latency_eval.py
+infra/      Dockerfile, docker-compose.yml, helm/drivesense/ (Kubernetes chart)
 api/        graphql_schema.py (Strawberry, mounted in app/api.py)
 mcp_server/ server.py (MCP tools over the vehicle and the memory)
 agents/     memory_agent.py, vehicle_agent.py, a2a_util.py, fake_llm.py (tests only), cards/

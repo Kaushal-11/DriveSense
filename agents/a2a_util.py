@@ -101,8 +101,14 @@ class AgentLink:
             r = await self._http.get(f"{self.url}/.well-known/agent-card.json")
             r.raise_for_status()
             self.card = ParseDict(r.json(), AgentCard(), ignore_unknown_fields=True)
-            self._client = await create_client(self.card, client_config=ClientConfig(httpx_client=self._http,
-                                                                                     streaming=False))
+            # talk to the URL we were given, not the one in the card: behind a port-forward, a load
+            # balancer or another network the card's own address (e.g. a cluster DNS name) isn't reachable
+            target = AgentCard()
+            target.CopyFrom(self.card)
+            for iface in target.supported_interfaces:
+                iface.url = self.url
+            self._client = await create_client(target, client_config=ClientConfig(httpx_client=self._http,
+                                                                                  streaming=False))
         return self._client
 
     async def ask(self, payload: dict[str, Any]) -> dict:

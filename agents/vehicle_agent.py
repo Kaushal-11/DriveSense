@@ -95,10 +95,17 @@ class PersonalVehicleAgent:
         self._stack = AsyncExitStack()
         self.mcp: Client | None = None
 
-    async def __aenter__(self):
+    async def __aenter__(self, wait_s: float = 60):
         target = mcp_target(self.mcp_spec) if isinstance(self.mcp_spec, str) else self.mcp_spec
-        self.mcp = await self._stack.enter_async_context(Client(target))
-        return self
+        deadline = time.monotonic() + wait_s
+        while True:   # the MCP server may still be starting (docker-compose, Kubernetes)
+            try:
+                self.mcp = await self._stack.enter_async_context(Client(target))
+                return self
+            except Exception:
+                if time.monotonic() > deadline:
+                    raise
+                await asyncio.sleep(2)
 
     async def __aexit__(self, *exc):
         await self._stack.aclose()

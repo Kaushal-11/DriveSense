@@ -1,0 +1,58 @@
+{{- $root := . -}}
+{{- $apps := list
+  (dict "name" "memory-agent" "svc" .Values.services.memoryAgent "probe" "/.well-known/agent-card.json"
+        "cmd" (list "python" "-m" "agents.memory_agent" "--port" (toString .Values.services.memoryAgent.port)
+                    "--public-url" (printf "http://%s-memory-agent:%v" .Release.Name .Values.services.memoryAgent.port)))
+  (dict "name" "vehicle-agent" "svc" .Values.services.vehicleAgent "probe" "/.well-known/agent-card.json"
+        "cmd" (list "python" "-m" "agents.vehicle_agent" "--port" (toString .Values.services.vehicleAgent.port)
+                    "--public-url" (printf "http://%s-vehicle-agent:%v" .Release.Name .Values.services.vehicleAgent.port)
+                    "--memory-agent" (printf "http://%s-memory-agent:%v" .Release.Name .Values.services.memoryAgent.port)
+                    "--mcp" (printf "http://%s-mcp:%v/mcp" .Release.Name .Values.services.mcp.port)))
+  (dict "name" "mcp" "svc" .Values.services.mcp "probe" ""
+        "cmd" (list "python" "-m" "mcp_server.server" "--http" "--host" "0.0.0.0" "--port" (toString .Values.services.mcp.port)))
+  (dict "name" "api" "svc" .Values.services.api "probe" "/docs"
+        "cmd" (list "uvicorn" "app.api:app" "--host" "0.0.0.0" "--port" (toString .Values.services.api.port)))
+-}}
+{{- range $apps }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $root.Release.Name }}-{{ .name }}
+  labels: {app: {{ $root.Release.Name }}-{{ .name }}}
+spec:
+  replicas: {{ .svc.replicas }}
+  selector:
+    matchLabels: {app: {{ $root.Release.Name }}-{{ .name }}}
+  template:
+    metadata:
+      labels: {app: {{ $root.Release.Name }}-{{ .name }}}
+    spec:
+      containers:
+        - name: {{ .name }}
+          image: "{{ $root.Values.image.repository }}:{{ $root.Values.image.tag }}"
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          command: {{ toJson .cmd }}
+          env:
+            {{- include "ds.env" $root | nindent 12 }}
+            - {name: LLM_BASE_URL, value: {{ $root.Values.llm.baseUrl | quote }}}
+            - {name: LLM_MODEL, value: {{ $root.Values.llm.model | quote }}}
+          ports: [{containerPort: {{ .svc.port }}}]
+          readinessProbe:
+            {{- if .probe }}
+            httpGet: {path: {{ .probe }}, port: {{ .svc.port }}}
+            {{- else }}
+            tcpSocket: {port: {{ .svc.port }}}
+            {{- end }}
+            periodSeconds: 5
+            failureThreshold: 30
+          resources: {{ toJson $root.Values.resources }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $root.Release.Name }}-{{ .name }}
+spec:
+  selector: {app: {{ $root.Release.Name }}-{{ .name }}}
+  ports: [{port: {{ .svc.port }}, targetPort: {{ .svc.port }}}]
+{{- end }}

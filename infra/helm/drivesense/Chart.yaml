@@ -1,0 +1,6 @@
+apiVersion: v2
+name: drivesense
+description: DriveSense memory layer, MCP server and A2A agents (same containers as infra/docker-compose.yml)
+type: application
+version: 0.1.0
+appVersion: "0.2.0"

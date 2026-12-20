@@ -1,5 +1,18 @@
-# Local dev stack. Port 5433 on the host because a normal Postgres install usually sits on 5432.
-#   docker compose -f infra/docker-compose.yml up -d
+# Local stack: Postgres + pgvector, the memory loader, MCP server, both A2A agents and the API.
+#   docker compose -f infra/docker-compose.yml up -d --build
+# Host ports: Postgres 5433 (a normal Postgres install usually sits on 5432), API 8080,
+# memory agent 8101, vehicle agent 8102, MCP 8103.
+# The vehicle agent needs an OpenAI-compatible LLM server for commands: set LLM_BASE_URL
+# (e.g. a vLLM or Ollama on the host: http://host.docker.internal:11434/v1). Everything else works without.
+x-app: &app
+  image: drivesense:latest
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+  environment:
+    DRIVESENSE_DSN: postgresql://drivesense:drivesense@postgres:5432/drivesense
+  restart: unless-stopped
+
 services:
   postgres:
     image: pgvector/pgvector:pg17
@@ -15,6 +28,47 @@ services:
       test: ["CMD-SHELL", "pg_isready -U drivesense"]
       interval: 5s
       retries: 10
+
+  # one-shot: simulated trips -> hybrid extractor -> memories in Postgres
+  loader:
+    <<: *app
+    restart: "no"
+    command: >
+      sh -c "python -m sim.generate_drivers &&
+             python -m memory.pipeline --extractor hybrid --dsn $$DRIVESENSE_DSN --out /tmp/memory"
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  mcp:
+    <<: *app
+    command: python -m mcp_server.server --http --host 0.0.0.0 --port 8103
+    ports: ["8103:8103"]
+    depends_on:
+      loader: {condition: service_completed_successfully}
+
+  memory-agent:
+    <<: *app
+    command: python -m agents.memory_agent --port 8101 --public-url http://localhost:8101
+    ports: ["8101:8101"]
+    depends_on:
+      loader: {condition: service_completed_successfully}
+
+  vehicle-agent:
+    <<: *app
+    command: >
+      sh -c "python -m agents.vehicle_agent --port 8102 --public-url http://localhost:8102
+             --memory-agent http://memory-agent:8101 --mcp http://mcp:8103/mcp"
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:8000/v1}
+      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen3-4B-Instruct-2507}
+    ports: ["8102:8102"]
+    depends_on: [memory-agent, mcp]
+
+  api:
+    <<: *app
+    ports: ["8080:8080"]
+    depends_on:
+      loader: {condition: service_completed_successfully}
 
 volumes:
   pgdata:

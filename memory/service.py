@@ -81,6 +81,7 @@ def recommend(user: str, when: str | None = None, purpose: str | None = None,
 
     Uses only active memories whose context fits (a morning habit isn't suggested in the evening).
     Memories for signals the assistant can't set (drive mode, charge limit) come back as info only.
+    The state rules (nothing that moves while driving) are left to the car at write time.
     """
     now = parse_time(when)
     ctx = contexts_for(now, purpose)
@@ -96,7 +97,12 @@ def recommend(user: str, when: str | None = None, purpose: str | None = None,
                         "memory_id": m.id, "applicable": False, "reason": "not a signal the assistant can set",
                         "text": m.text})
             continue
-        check = validate(sig, m.value, vehicle.state)
+        value = m.value
+        if sig.datatype.startswith(("int", "uint")) and isinstance(value, float):
+            value = int(value + 0.5)   # memories are kept in 0.5 steps, the HVAC signal takes whole degrees
+        # only the static checks (type, range, allowed values) here: whether the car may change it right
+        # now (e.g. no seat moves while driving) is decided by the car when the value is written
+        check = validate(sig, value, {})
         out.append({"key": m.key, "signal": k.path, "value": check.value if check.ok else m.value,
                     "confidence": m.confidence, "memory_id": m.id, "applicable": check.ok,
                     "reason": check.reason, "text": m.text})
