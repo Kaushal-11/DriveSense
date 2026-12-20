@@ -2,7 +2,7 @@
 
 VLM part: held-out DriveLM questions with the answers stored in results/*/predictions.jsonl and the
 camera grids in data/processed/grids (created by vlm/prepare_drivelm.py).
-Vehicle part: the demo commands as printed in notebooks/kaggle_02_function_calling_run.ipynb.
+Vehicle part: the demo commands as printed in notebooks/02_function_calling.ipynb.
 
     python scripts/make_demo_gif.py
 """
@@ -181,7 +181,7 @@ def load_preds() -> dict[str, dict[int, dict]]:
 
 
 def load_vehicle_outputs() -> dict[str, dict]:
-    nb = json.load(open(ROOT / "notebooks" / "kaggle_02_function_calling_run.ipynb", encoding="utf-8"))
+    nb = json.load(open(ROOT / "notebooks" / "02_function_calling.ipynb", encoding="utf-8"))
     out = {}
     for cell in nb["cells"]:
         src = "".join(cell.get("source", ""))

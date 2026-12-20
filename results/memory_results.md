@@ -96,7 +96,7 @@ On Postgres 17 + pgvector (Docker): 20 drivers, 980 trips, 8,122 events, 2,718 c
 and memories through the foreign keys, with no orphaned links left.
 
 Files: `results/memory/rules/`, `results/memory/llm/`, `results/memory/retrieval_*.json`,
-run record in `notebooks/kaggle_03_memory_extraction_run.ipynb`.
+run record in `notebooks/03_memory_extraction.ipynb`.
 
 ## Known issues
 

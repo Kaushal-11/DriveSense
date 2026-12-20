@@ -160,12 +160,13 @@ python -m vehicle.agent "Mir ist kalt" --base-url http://localhost:11434/v1 --mo
 
 On Kaggle (2x T4, 30 GPU h/week, background runs up to 12 h): upload the repo as a dataset (or set `REPO_URL`
 in the notebook to clone it), then
-- [notebooks/kaggle_01_vlm_qlora.ipynb](notebooks/kaggle_01_vlm_qlora.ipynb) - run the smoke test interactively,
+- [notebooks/01_vlm_qlora_frames1500.ipynb](notebooks/01_vlm_qlora_frames1500.ipynb) (and the 800-frame run,
+  [01_vlm_qlora_frames800.ipynb](notebooks/01_vlm_qlora_frames800.ipynb)) - run the smoke test interactively,
   then Save & Run All for data prep, training, both evaluations and the results table
-- [notebooks/kaggle_02_function_calling.ipynb](notebooks/kaggle_02_function_calling.ipynb) - vLLM server, demo
+- [notebooks/02_function_calling.ipynb](notebooks/02_function_calling.ipynb) - vLLM server, demo
   commands, the 300-command eval
 
-The `*_run_*.ipynb` notebooks are the actual runs with their outputs.
+The notebooks are saved with the outputs of the runs the results come from.
 
 Memory layer, locally (Docker for Postgres):
 ```bash
@@ -175,7 +176,7 @@ python -m sim.generate_drivers
 python -m memory.pipeline --extractor rules --dsn postgresql://drivesense:drivesense@localhost:5433/drivesense
 python -m eval.retrieval_eval --dsn postgresql://drivesense:drivesense@localhost:5433/drivesense
 ```
-The LLM extractor runs on Kaggle: [notebooks/kaggle_03_memory_extraction.ipynb](notebooks/kaggle_03_memory_extraction.ipynb).
+The LLM extractor runs on Kaggle: [notebooks/03_memory_extraction.ipynb](notebooks/03_memory_extraction.ipynb).
 `--extractor hybrid` reuses the saved LLM candidates, so it runs locally.
 
 GraphQL is mounted at `/graphql` in the API (Strawberry, has a GraphiQL page in the browser):
@@ -207,7 +208,7 @@ python -m agents.vehicle_agent --port 8102 --memory-agent http://localhost:8101 
 curl http://localhost:8101/.well-known/agent-card.json
 ```
 With an LLM server running, `--user d01 --command "Mir ist kalt"` runs one command and exits. The
-with/without-memory comparison runs on Kaggle: [notebooks/kaggle_04_agents.ipynb](notebooks/kaggle_04_agents.ipynb).
+with/without-memory comparison runs on Kaggle: [notebooks/04_agents.ipynb](notebooks/04_agents.ipynb).
 
 Everything in containers (one image, `infra/Dockerfile`): Postgres + pgvector, a loader job that fills
 it with the simulated drivers, the MCP server, both agents and the API:
@@ -248,7 +249,7 @@ vehicle/    vss_signals.yaml, tools.py, safety.py, mock_vehicle.py, agent.py, sc
 tests/      build_commands.py, commands_test.jsonl, test_vehicle.py, test_memory.py, test_api_mcp.py, test_agents.py,
             test_ingest.py
 app/        api.py
-notebooks/  Kaggle notebooks (the *_run_* ones are the actual runs with outputs)
+notebooks/  Kaggle notebooks, saved with the outputs of the runs
 results/    vlm_results.md, zero_shot/, frames800/, frames1500/, function_calling_results.md,
             raw/function_calling.jsonl (all 300 commands), memory_results.md, memory/,
             agents_results.md, agents/, latency/

@@ -4,7 +4,7 @@ Two A2A agents. The vehicle agent gets a driver's command, asks the memory agent
 that driver, lets Qwen3-4B (vLLM, Kaggle T4) pick the tool calls, and sends them to the car through the
 MCP server, which checks every value against the VSS limits.
 
-Run: [notebooks/kaggle_04_agents_run.ipynb](../notebooks/kaggle_04_agents_run.ipynb). Raw rows for
+Run: [notebooks/04_agents.ipynb](../notebooks/04_agents.ipynb). Raw rows for
 every request in [agents/personalization_llm_rows.jsonl](agents/personalization_llm_rows.jsonl).
 
 ## Test
