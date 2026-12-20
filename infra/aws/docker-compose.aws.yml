@@ -1,0 +1,36 @@
+# The services on the EC2 instance. Same image as locally; the database is RDS and the memories
+# come from the S3 ingest Lambda, so there is no postgres or loader service here.
+# The instance's user data writes infra/aws/.env (DSN with the RDS endpoint, public IP) and runs:
+#   docker compose -f infra/aws/docker-compose.aws.yml --env-file infra/aws/.env up -d
+x-app: &app
+  image: drivesense:latest
+  environment:
+    DRIVESENSE_DSN: ${DRIVESENSE_DSN}
+  restart: unless-stopped
+
+services:
+  mcp:
+    <<: *app
+    command: python -m mcp_server.server --http --host 0.0.0.0 --port 8103
+    ports: ["8103:8103"]
+
+  memory-agent:
+    <<: *app
+    command: python -m agents.memory_agent --port 8101 --public-url http://${PUBLIC_HOST}:8101
+    ports: ["8101:8101"]
+
+  # no GPU on AWS: commands need an LLM server somewhere else (LLM_BASE_URL); recall and MCP work without
+  vehicle-agent:
+    <<: *app
+    command: >
+      sh -c "python -m agents.vehicle_agent --port 8102 --public-url http://${PUBLIC_HOST}:8102
+             --memory-agent http://memory-agent:8101 --mcp http://mcp:8103/mcp"
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://localhost:8000/v1}
+      LLM_MODEL: ${LLM_MODEL:-Qwen/Qwen3-4B-Instruct-2507}
+    ports: ["8102:8102"]
+    depends_on: [memory-agent, mcp]
+
+  api:
+    <<: *app
+    ports: ["8080:8080"]

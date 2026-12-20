@@ -1,0 +1,300 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  DriveSense on AWS. S3 upload -> Lambda (memory extraction) -> RDS Postgres with pgvector;
+  EC2 runs the MCP server, both A2A agents and the API in Docker. No NAT gateway and no load
+  balancer, because those cost money even when idle. Delete the stack and everything is gone.
+
+Parameters:
+  IngestImageUri:
+    Type: String
+    Description: ECR image of infra/lambda_ingest (pushed before creating the stack)
+  DbPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    AllowedPattern: "[A-Za-z0-9]+"
+    Description: RDS master password (letters and digits only, it goes into a connection URL)
+  MyIp:
+    Type: String
+    Description: your public IP as a /32, the only address allowed to reach the services
+    AllowedPattern: "\\d+\\.\\d+\\.\\d+\\.\\d+/32"
+  RepoUrl:
+    Type: String
+    Default: https://github.com/Kaushal-11/DriveSense
+  InstanceType:
+    Type: String
+    Default: t3.small
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  # ---------- network: one public subnet for EC2, two private subnets for RDS and the Lambda ----------
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: drivesense}]
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref InternetGateway}
+
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+      Tags: [{Key: Name, Value: drivesense-public}]
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.10.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      Tags: [{Key: Name, Value: drivesense-private-a}]
+  PrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.11.0/24
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      Tags: [{Key: Name, Value: drivesense-private-b}]
+
+  PublicRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  PublicDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties: {RouteTableId: !Ref PublicRoutes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref InternetGateway}
+  PublicSubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnet, RouteTableId: !Ref PublicRoutes}
+
+  # private subnets have no internet route; the Lambda reaches S3 through a (free) gateway endpoint
+  PrivateRoutes:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  PrivateSubnetARoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnetA, RouteTableId: !Ref PrivateRoutes}
+  PrivateSubnetBRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnetB, RouteTableId: !Ref PrivateRoutes}
+  S3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Vpc
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
+      VpcEndpointType: Gateway
+      RouteTableIds: [!Ref PrivateRoutes]
+
+  # ---------- security groups ----------
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: DriveSense services on EC2, reachable only from MyIp
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Ref MyIp, Description: API}
+        - {IpProtocol: tcp, FromPort: 8101, ToPort: 8103, CidrIp: !Ref MyIp, Description: A2A agents and MCP}
+  IngestSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ingest Lambda (no inbound)
+      VpcId: !Ref Vpc
+  DbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Postgres, only from the app instance and the ingest Lambda
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref AppSg}
+        - {IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref IngestSg}
+
+  # ---------- database ----------
+  DbSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: private subnets for DriveSense Postgres
+      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+  Db:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete            # the default would leave a snapshot behind, which costs money
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: postgres
+      EngineVersion: "18.3"
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: "20"
+      StorageType: gp2
+      DBName: drivesense
+      MasterUsername: drivesense
+      MasterUserPassword: !Ref DbPassword
+      DBSubnetGroupName: !Ref DbSubnets
+      VPCSecurityGroups: [!Ref DbSg]
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 0
+      DeletionProtection: false
+
+  # ---------- S3 -> Lambda ingest ----------
+  IngestLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    Properties:
+      LogGroupName: /aws/lambda/drivesense-ingest
+      RetentionInDays: 7
+  IngestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: drivesense-ingest
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}
+      Policies:
+        - PolicyName: ingest   # same text as infra/iam_policies/ingest-lambda.json
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadTripFiles
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: "arn:aws:s3:::drivesense-trips-${aws:PrincipalAccount}/trips/*"
+              - Sid: ListTripFiles
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: "arn:aws:s3:::drivesense-trips-${aws:PrincipalAccount}"
+                Condition: {StringLike: {"s3:prefix": "trips/*"}}
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: "arn:aws:logs:*:${aws:PrincipalAccount}:log-group:/aws/lambda/drivesense-ingest:*"
+              - Sid: VpcNetworkInterfaces
+                Effect: Allow
+                Action:
+                  - ec2:CreateNetworkInterface
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DeleteNetworkInterface
+                  - ec2:AssignPrivateIpAddresses
+                  - ec2:UnassignPrivateIpAddresses
+                Resource: "*"
+  Ingest:
+    Type: AWS::Lambda::Function
+    DependsOn: [IngestLogs, S3Endpoint]
+    Properties:
+      FunctionName: drivesense-ingest
+      PackageType: Image
+      Code: {ImageUri: !Ref IngestImageUri}
+      Role: !GetAtt IngestRole.Arn
+      Architectures: [x86_64]
+      MemorySize: 2048                # more memory also means more CPU for the embeddings
+      Timeout: 300
+      LoggingConfig: {LogGroup: !Ref IngestLogs}
+      VpcConfig:
+        SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+        SecurityGroupIds: [!Ref IngestSg]
+      Environment:
+        Variables:
+          DRIVESENSE_DSN: !Sub "postgresql://drivesense:${DbPassword}@${Db.Endpoint.Address}:5432/drivesense?sslmode=require"
+  IngestFromS3:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Ingest
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub arn:aws:s3:::drivesense-trips-${AWS::AccountId}
+  TripsBucket:
+    Type: AWS::S3::Bucket
+    DependsOn: IngestFromS3
+    Properties:
+      BucketName: !Sub drivesense-trips-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt Ingest.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: trips/}
+                  - {Name: suffix, Value: .jsonl}
+
+  # ---------- EC2: the services in Docker ----------
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: drivesense-app
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}
+      # Session Manager instead of SSH: no key pair and no port 22. The services need no AWS access.
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore]
+  AppProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref AppRole]}
+  App:
+    Type: AWS::EC2::Instance
+    DependsOn: PublicDefaultRoute
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref AppProfile
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref AppSg]
+      MetadataOptions: {HttpTokens: required}
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 20, VolumeType: gp3, DeleteOnTermination: true}
+      Tags: [{Key: Name, Value: drivesense-app}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          # 2 GB RAM: a swap file keeps the pip install in the image build from running out of memory
+          fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          dnf install -y docker git
+          systemctl enable --now docker
+          mkdir -p /usr/local/lib/docker/cli-plugins
+          curl -fsSL https://github.com/docker/compose/releases/download/v2.32.4/docker-compose-linux-x86_64 \
+            -o /usr/local/lib/docker/cli-plugins/docker-compose
+          chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+          git clone --depth 1 ${RepoUrl} /opt/drivesense
+          cd /opt/drivesense
+          docker build -f infra/Dockerfile -t drivesense:latest .
+          TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+          IP=$(curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4)
+          cat > infra/aws/.env <<EOF
+          DRIVESENSE_DSN=postgresql://drivesense:${DbPassword}@${Db.Endpoint.Address}:5432/drivesense?sslmode=require
+          PUBLIC_HOST=$IP
+          EOF
+          docker compose -f infra/aws/docker-compose.aws.yml --env-file infra/aws/.env up -d
+          echo "drivesense ready" > /var/log/drivesense-ready
+
+Outputs:
+  Bucket:
+    Value: !Ref TripsBucket
+  AppPublicIp:
+    Value: !GetAtt App.PublicIp
+  MemoryAgentUrl:
+    Value: !Sub http://${App.PublicIp}:8101
+  McpUrl:
+    Value: !Sub http://${App.PublicIp}:8103/mcp
+  ApiUrl:
+    Value: !Sub http://${App.PublicIp}:8080/docs
+  InstanceId:
+    Value: !Ref App
